@@ -6,3 +6,10 @@ Thumbs.db
 desktop.ini
 .DS_Store
 .vscode/
+
+# Node / backend
+node_modules/
+data/
+*.db
+*.db-wal
+*.db-shm

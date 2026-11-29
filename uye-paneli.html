@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Üye Paneli | EEMGYM</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23D6182C'/%3E%3Cpath d='M9 7h14v4h-9v3h8v4h-8v3h9v4H9z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page" data-page="panel">
+<!-- Member data comes from GET /api/me; not signed in → redirected to giris.html. -->
+<a class="skip-link" href="#main">İçeriğe geç</a>
+
+<header class="site-header auth-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html" aria-label="EEMGYM ana sayfa">
+      <svg class="brand-mark" viewBox="0 0 22 28" aria-hidden="true"><path d="M7 0h15L15 28H0z" fill="currentColor"/></svg>
+      <span class="brand-word">EEMGYM</span>
+    </a>
+    <div class="header-actions">
+      <a class="back-link" href="index.html">Ana sayfa</a>
+      <button type="button" class="btn btn-outline btn-sm" id="logout">Çıkış Yap</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="panel">
+  <div class="wrap">
+    <p class="panel-loading" id="panel-loading" role="status">Bilgilerin yükleniyor…</p>
+
+    <div id="panel-body" hidden>
+      <h1 class="auth-title" id="p-hello">Merhaba!</h1>
+      <p class="auth-sub">Üyeliğinle ilgili her şey burada.</p>
+
+      <div class="panel-grid">
+        <section class="panel-card panel-plan" aria-labelledby="plan-h">
+          <div class="panel-plan-img"><img id="p-img" src="data:," alt=""></div>
+          <div class="panel-card-inner">
+            <h2 class="panel-h" id="plan-h">Paketin</h2>
+            <p class="panel-plan-name"><span id="p-plan"></span> <span class="panel-plan-price"><span id="p-price"></span><small> / ay</small></span></p>
+            <dl class="panel-dl">
+              <div><dt>Ana kulüp</dt><dd id="p-club"></dd></div>
+              <div><dt>Başlangıç</dt><dd id="p-start"></dd></div>
+              <div><dt>Taahhüt bitişi</dt><dd id="p-end"></dd></div>
+            </dl>
+            <p class="panel-note" id="p-rule"></p>
+          </div>
+        </section>
+
+        <section class="panel-card" aria-labelledby="me-h">
+          <div class="panel-card-inner">
+            <h2 class="panel-h" id="me-h">Bilgilerin</h2>
+            <dl class="panel-dl">
+              <div><dt>Ad soyad</dt><dd id="p-name"></dd></div>
+              <div><dt>E-posta</dt><dd id="p-email"></dd></div>
+              <div><dt>Telefon</dt><dd id="p-tel"></dd></div>
+              <div><dt>Doğum tarihi</dt><dd id="p-dogum"></dd></div>
+              <div><dt>Kampanya bildirimleri</dt><dd id="p-kampanya"></dd></div>
+            </dl>
+            <p class="panel-note">Bilgilerini değiştirmek için resepsiyona uğra ya da <a href="mailto:merhaba@eemgym.example">merhaba@eemgym.example</a> adresine yaz.</p>
+          </div>
+        </section>
+
+        <section class="panel-card panel-wide" aria-labelledby="fr-h">
+          <div class="panel-card-inner">
+            <h2 class="panel-h" id="fr-h">Üyelik dondurma <span class="panel-count" id="p-fr-used"></span></h2>
+            <p id="p-fr-empty">Henüz dondurma talebin yok.</p>
+            <dl class="panel-dl" id="p-fr-list" hidden></dl>
+            <p class="panel-note"><a href="uyelik-dondurma.html" id="p-fr-link">Dondurma talebi oluştur</a> · Kurallar <a href="uyelik-sozlesmesi.html#dondurma">üyelik sözleşmesinin 7. maddesinde</a>.</p>
+          </div>
+        </section>
+
+        <section class="panel-card panel-wide" aria-labelledby="acc-h">
+          <div class="panel-card-inner">
+            <h2 class="panel-h" id="acc-h">Girebildiğin salonlar <span class="panel-count" id="p-access-count"></span></h2>
+            <ul class="acc-list" id="p-access"></ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="auth-footer">
+  <div class="auth-footer-inner">
+    <p>© 2026 EEMGYM Spor Kulüpleri</p>
+    <ul>
+      <li><a href="index.html#sss">Sık sorulan sorular</a></li>
+      <li><a href="mailto:merhaba@eemgym.example">merhaba@eemgym.example</a></li>
+      <li><a href="kvkk.html">KVKK aydınlatma metni</a></li>
+      <li><a href="uyelik-sozlesmesi.html">Üyelik sözleşmesi</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="js/auth.js" defer></script>
+</body>
+</html>

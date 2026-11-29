@@ -1,54 +1,71 @@
-/* EEMGYM — login + sign-up behaviour (frontend only).
-   Nothing is sent to a server. Passwords are never stored anywhere.
-   The in-progress plan / club choice is kept in sessionStorage. */
+/* EEMGYM — login, sign-up, password reset and member panel behaviour.
+   Talks to the Express backend under /api (see server/). Passwords are only sent to the API,
+   never stored in the browser. The in-progress plan / club choice is kept in sessionStorage. */
 (function () {
   'use strict';
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  /* ---------- Data (kept in sync with index.html) ---------- */
+  /* ---------- API ---------- */
 
-  var PLANS = {
-    'tek-kulup': { name: 'Tek Kulüp', price: '₺1.290', types: ['kulup', 'demir'],
-      rule: 'Tek Kulüp paketinde yalnızca Kulüp ve Demir salonları seçilebilir.',
-      img: 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=800&q=70&auto=format' },
-    'tum-sehir': { name: 'Tüm Şehir', price: '₺1.790', types: ['kulup', 'studyo', 'demir'],
-      rule: 'Ana kulübün kartının tanımlı olduğu salon; şehrindeki tüm Kulüp, Stüdyo ve Demir salonlarına da girersin. Plus salonları bu pakete dahil değil.',
-      img: 'https://images.unsplash.com/photo-1517130038641-a774d04afb3c?w=800&q=70&auto=format' },
-    'plus': { name: 'Plus', price: '₺2.490', types: ['kulup', 'studyo', 'demir', 'plus'],
-      rule: 'Ana kulübün kartının tanımlı olduğu salon; Plus ile dört şehirdeki tüm kulüplere girersin.',
-      img: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?w=800&q=70&auto=format' }
-  };
+  /* Resolves to {ok, status, data}; network failures become status 0 with a Turkish message. */
+  function api(path, body) {
+    var opts = { credentials: 'same-origin', headers: { Accept: 'application/json' } };
+    if (body !== undefined) {
+      opts.method = 'POST';
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(body);
+    }
+    return fetch('/api' + path, opts).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { ok: res.ok, status: res.status, data: data };
+      });
+    }, function () {
+      return { ok: false, status: 0, data: { error: 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol et; site dosyadan açıldıysa "npm start" ile çalıştır.' } };
+    });
+  }
 
-  var TYPE_LABEL = { kulup: 'Kulüp', studyo: 'Stüdyo', demir: 'Demir', plus: 'Plus' };
+  function setBusy(btn, busy, label) {
+    if (!btn) return;
+    if (busy) { btn.setAttribute('data-label', btn.textContent); btn.textContent = label || 'Gönderiliyor…'; }
+    else if (btn.hasAttribute('data-label')) btn.textContent = btn.getAttribute('data-label');
+    btn.disabled = busy;
+    btn.setAttribute('aria-busy', String(busy));
+  }
 
-  /* Kadıköy, Beşiktaş, Çankaya, Alsancak and Sivas İstasyon Caddesi are listed in the homepage footer.
-     The rest, and every club's type, are assumed (data-assumed) until the client confirms the list. */
-  var CLUBS = {
-    istanbul: { label: 'İstanbul', clubs: [
-      { id: 'ist-kadikoy', district: 'Kadıköy', type: 'kulup' },
-      { id: 'ist-besiktas', district: 'Beşiktaş', type: 'plus' },
-      { id: 'ist-atasehir', district: 'Ataşehir', type: 'studyo', assumed: true },
-      { id: 'ist-bakirkoy', district: 'Bakırköy', type: 'demir', assumed: true },
-      { id: 'ist-sisli', district: 'Şişli', type: 'kulup', assumed: true },
-      { id: 'ist-uskudar', district: 'Üsküdar', type: 'kulup', assumed: true },
-      { id: 'ist-maltepe', district: 'Maltepe', type: 'demir', assumed: true }
-    ] },
-    ankara: { label: 'Ankara', clubs: [
-      { id: 'ank-cankaya', district: 'Çankaya', type: 'plus' },
-      { id: 'ank-kizilay', district: 'Kızılay', type: 'demir', assumed: true },
-      { id: 'ank-umitkoy', district: 'Ümitköy', type: 'kulup', assumed: true },
-      { id: 'ank-batikent', district: 'Batıkent', type: 'studyo', assumed: true }
-    ] },
-    izmir: { label: 'İzmir', clubs: [
-      { id: 'izm-alsancak', district: 'Alsancak', type: 'kulup' },
-      { id: 'izm-karsiyaka', district: 'Karşıyaka', type: 'plus', assumed: true },
-      { id: 'izm-bornova', district: 'Bornova', type: 'studyo', assumed: true }
-    ] },
-    sivas: { label: 'Sivas', clubs: [
-      { id: 'siv-istasyon', district: 'İstasyon Caddesi', type: 'kulup', assumed: true }
-    ] }
-  };
+  /* Shows server-side field errors next to the matching inputs; returns the first element. */
+  function showFieldErrors(fields) {
+    var first = null;
+    Object.keys(fields || {}).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      showError(el, fields[id]);
+      if (!first) first = el;
+    });
+    return first;
+  }
+
+  /* ---------- Data (loaded from /api/catalog) ---------- */
+
+  var PLANS = {};
+  var TYPE_LABEL = {};
+  var CLUBS = {};
+  var CITY_ORDER = [];
+
+  function loadCatalog() {
+    return api('/catalog').then(function (r) {
+      if (!r.ok) throw new Error(r.data.error || 'Paket bilgileri yüklenemedi.');
+      TYPE_LABEL = r.data.typeLabels;
+      r.data.plans.forEach(function (p) {
+        PLANS[p.id] = { name: p.name, price: p.priceText, types: p.types, rule: p.rule, img: p.img, tagline: p.tagline, features: p.features };
+      });
+      r.data.cities.forEach(function (c) {
+        CLUBS[c.id] = { label: c.label, clubs: c.clubs };
+        CITY_ORDER.push(c.id);
+      });
+      return r.data;
+    });
+  }
 
   function findClub(id) {
     for (var c in CLUBS) {
@@ -646,11 +663,33 @@
     wireLiveValidation(loginForm);
     wireLiveValidation(resetForm);
 
+    /* Only same-site relative targets are followed after login. */
+    var nextUrl = 'uye-paneli.html';
+    try {
+      var n = new URLSearchParams(window.location.search).get('next');
+      if (n && /^[a-z0-9-]+\.html$/.test(n)) nextUrl = n;
+    } catch (e) { /* ignore */ }
+
+    /* Already signed in → straight to the panel. */
+    api('/me').then(function (r) { if (r.ok) window.location.replace(nextUrl); });
+
     loginForm.addEventListener('submit', function (e) {
       e.preventDefault();
       status.textContent = '';
       if (!validateAll(loginForm)) return;
-      status.textContent = 'Bilgilerin doğru biçimde. Bu önizleme sürümünde giriş servisi henüz bağlı değil; hiçbir bilgi gönderilmedi.';
+      var btn = loginForm.querySelector('[type="submit"]');
+      var passEl = document.getElementById('login-pass');
+      setBusy(btn, true, 'Giriş yapılıyor…');
+      api('/auth/login', {
+        id: document.getElementById('login-id').value.trim(),
+        password: passEl.value,
+        remember: document.getElementById('remember').checked
+      }).then(function (r) {
+        if (r.ok) { window.location.assign(nextUrl); return; }
+        setBusy(btn, false);
+        status.textContent = r.data.error || 'Giriş yapılamadı. Tekrar dene.';
+        if (r.status === 401) { passEl.value = ''; passEl.focus(); }
+      });
     });
 
     openBtn.addEventListener('click', function () {
@@ -675,18 +714,207 @@
     resetForm.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!validateAll(resetForm)) return;
-      document.getElementById('reset-done-email').textContent = document.getElementById('reset-email').value.trim();
-      resetForm.hidden = true;
-      var done = document.getElementById('reset-done');
-      done.hidden = false;
-      document.getElementById('reset-done-title').focus();
+      var btn = resetForm.querySelector('[type="submit"]');
+      var email = document.getElementById('reset-email').value.trim();
+      var rStatus = document.getElementById('reset-status');
+      rStatus.textContent = '';
+      setBusy(btn, true);
+      api('/auth/forgot', { email: email }).then(function (r) {
+        setBusy(btn, false);
+        if (!r.ok) {
+          var f = showFieldErrors(r.data.fields);
+          if (f) f.focus(); else rStatus.textContent = r.data.error || 'Bağlantı gönderilemedi. Tekrar dene.';
+          return;
+        }
+        document.getElementById('reset-done-email').textContent = email;
+        resetForm.hidden = true;
+        document.getElementById('reset-done').hidden = false;
+        document.getElementById('reset-done-title').focus();
+      });
+    });
+  }
+
+  /* ---------- New password page (link from the reset e-mail) ---------- */
+
+  if (document.body.getAttribute('data-page') === 'new-password') {
+    var npForm = document.getElementById('np-form');
+    var npStatus = document.getElementById('np-status');
+    var npToken = '';
+    try { npToken = new URLSearchParams(window.location.search).get('token') || ''; } catch (e) { npToken = ''; }
+
+    function npInvalid() {
+      document.getElementById('np-view').hidden = true;
+      document.getElementById('np-expired').hidden = false;
+      focusHeading(document.getElementById('np-expired-title'));
+    }
+
+    wireLiveValidation(npForm);
+    if (!npToken) npInvalid();
+    else api('/auth/reset/check', { token: npToken }).then(function (r) { if (r.ok && !r.data.valid) npInvalid(); });
+
+    npForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      npStatus.textContent = '';
+      if (!validateAll(npForm)) return;
+      var btn = npForm.querySelector('[type="submit"]');
+      setBusy(btn, true, 'Kaydediliyor…');
+      api('/auth/reset', { token: npToken, sifre: document.getElementById('pass').value }).then(function (r) {
+        setBusy(btn, false);
+        document.getElementById('pass').value = '';
+        document.getElementById('pass2').value = '';
+        if (r.ok) {
+          document.getElementById('np-view').hidden = true;
+          document.getElementById('np-done').hidden = false;
+          focusHeading(document.getElementById('np-done-title'));
+          return;
+        }
+        var f = showFieldErrors(r.data.fields);
+        if (f) { f.focus(); return; }
+        if (r.status === 400) { npInvalid(); return; }
+        npStatus.textContent = r.data.error || 'Şifre kaydedilemedi. Tekrar dene.';
+      });
+    });
+  }
+
+  /* ---------- Member panel ---------- */
+
+  if (document.body.getAttribute('data-page') === 'panel') {
+    var DATE_FMT = { day: 'numeric', month: 'long', year: 'numeric' };
+    function fmtDate(iso) {
+      var d = /^\d{4}-\d{2}-\d{2}$/.test(iso) ? new Date(iso + 'T00:00:00') : new Date(iso);
+      return d.toLocaleDateString('tr-TR', DATE_FMT);
+    }
+    function setText(id, v) { document.getElementById(id).textContent = v; }
+
+    api('/me').then(function (r) {
+      if (r.status === 401) { window.location.replace('giris.html?next=uye-paneli.html'); return; }
+      if (!r.ok) {
+        document.getElementById('panel-loading').textContent = r.data.error || 'Bilgilerin yüklenemedi.';
+        return;
+      }
+      var m = r.data.member;
+      setText('p-hello', 'Merhaba, ' + m.ad + '!');
+      setText('p-plan', m.plan.name);
+      setText('p-price', m.plan.priceText);
+      setText('p-club', m.club.city + ', ' + m.club.district + ' (' + m.club.typeLabel + ')');
+      setText('p-start', fmtDate(m.createdAt));
+      setText('p-end', fmtDate(m.commitmentEnd));
+      setText('p-rule', m.plan.rule);
+      setText('p-name', m.ad + ' ' + m.soyad);
+      setText('p-email', m.email);
+      setText('p-tel', formatPhone(m.tel));
+      setText('p-dogum', fmtDate(m.dogum));
+      setText('p-kampanya', m.kampanya ? 'Açık' : 'Kapalı');
+      document.getElementById('p-img').setAttribute('src', m.plan.img);
+
+      setText('p-access-count', m.access.length === 1 ? '1 salon' : m.access.length + ' salon');
+      var list = document.getElementById('p-access');
+      list.innerHTML = '';
+      m.access.forEach(function (a) {
+        var li = document.createElement('li');
+        var name = document.createElement('span');
+        name.className = 'acc-name';
+        name.textContent = a.district;
+        var meta = document.createElement('span');
+        meta.className = 'acc-meta';
+        meta.textContent = a.city + ' · ' + a.typeLabel;
+        li.appendChild(name);
+        li.appendChild(meta);
+        if (a.home) {
+          var tag = document.createElement('span');
+          tag.className = 'acc-tag';
+          tag.textContent = 'Ana kulüp';
+          li.appendChild(tag);
+        }
+        list.appendChild(li);
+      });
+
+      document.getElementById('panel-loading').hidden = true;
+      document.getElementById('panel-body').hidden = false;
+    });
+
+    /* Freeze requests (uyelik-dondurma.html → /api/freeze-requests) */
+    var FR_STATUS = { beklemede: 'Onay bekliyor', onaylandi: 'Onaylandı', reddedildi: 'Reddedildi', iptal: 'İptal ettin' };
+    api('/freeze-requests').then(function (r) {
+      if (!r.ok) return;
+      var d = r.data;
+      setText('p-fr-used', 'bu yıl ' + d.usedFreeDays + ' ücretsiz gün kullanıldı');
+      if (d.open) setText('p-fr-link', 'Açık talebini gör');
+      if (!d.requests.length) return;
+      var dl = document.getElementById('p-fr-list');
+      dl.innerHTML = '';
+      d.requests.slice(0, 5).forEach(function (q) {
+        var row = document.createElement('div');
+        var dt = document.createElement('dt');
+        var dd = document.createElement('dd');
+        dt.textContent = fmtDate(q.start) + ' – ' + fmtDate(q.end) + ' (' + q.days + ' gün)';
+        var label = FR_STATUS[q.status] || q.status;
+        if (q.status === 'onaylandi' && q.phase === 'dondu') label = 'Şu an dondurulmuş';
+        if (q.status === 'onaylandi' && q.phase === 'bitti') label = 'Tamamlandı';
+        dd.textContent = label + (q.paidDays ? ' · ' + q.costText : '') + (q.adminNote ? ' · ' + q.adminNote : '');
+        row.appendChild(dt);
+        row.appendChild(dd);
+        dl.appendChild(row);
+      });
+      dl.hidden = false;
+      document.getElementById('p-fr-empty').hidden = true;
+    });
+
+    document.getElementById('logout').addEventListener('click', function () {
+      var btn = this;
+      setBusy(btn, true, 'Çıkış yapılıyor…');
+      api('/auth/logout', {}).then(function () { window.location.replace('giris.html'); });
     });
   }
 
   /* ---------- Sign-up page ---------- */
 
   if (document.body.getAttribute('data-page') === 'signup') {
+    loadCatalog().then(initSignup, function (err) {
+      var box = document.getElementById('signup-load-error');
+      box.querySelector('p:last-child').textContent = err.message + ' Sayfayı yenileyip tekrar dene.';
+      box.hidden = false;
+      document.getElementById('signup-form').hidden = true;
+    });
+  }
+
+  /* Renders plan radios and city options from the catalog (replaces the static fallback markup). */
+  function renderSignupOptions(form) {
+    var fs = form.querySelector('.plan-options');
+    Array.prototype.forEach.call(fs.querySelectorAll('.plan-option'), function (el) { el.remove(); });
+    Object.keys(PLANS).forEach(function (id) {
+      var p = PLANS[id];
+      var label = document.createElement('label');
+      label.className = 'plan-option';
+      var input = document.createElement('input');
+      input.type = 'radio'; input.name = 'paket'; input.value = id;
+      var bodyEl = document.createElement('span'); bodyEl.className = 'po-body';
+      var head = document.createElement('span'); head.className = 'po-head';
+      var name = document.createElement('span'); name.className = 'po-name'; name.textContent = p.name;
+      var price = document.createElement('span'); price.className = 'po-price'; price.textContent = p.price;
+      var per = document.createElement('small'); per.textContent = ' / ay'; price.appendChild(per);
+      head.appendChild(name); head.appendChild(price);
+      var forEl = document.createElement('span'); forEl.className = 'po-for'; forEl.textContent = p.tagline;
+      var list = document.createElement('span'); list.className = 'po-list';
+      p.features.forEach(function (f) { var it = document.createElement('span'); it.className = 'po-item'; it.textContent = f; list.appendChild(it); });
+      bodyEl.appendChild(head); bodyEl.appendChild(forEl); bodyEl.appendChild(list);
+      label.appendChild(input); label.appendChild(bodyEl);
+      fs.appendChild(label);
+    });
+
+    var city = document.getElementById('city');
+    city.innerHTML = '';
+    var ph = document.createElement('option'); ph.value = ''; ph.textContent = 'Şehir seç';
+    city.appendChild(ph);
+    CITY_ORDER.forEach(function (id) {
+      var o = document.createElement('option'); o.value = id; o.textContent = CLUBS[id].label;
+      city.appendChild(o);
+    });
+  }
+
+  function initSignup() {
     var form = document.getElementById('signup-form');
+    renderSignupOptions(form);
     var steps = Array.prototype.slice.call(form.querySelectorAll('.step'));
     var dots = Array.prototype.slice.call(form.querySelectorAll('.step-dot'));
     var btnBack = document.getElementById('btn-back');
@@ -852,24 +1080,50 @@
       if (!validateAll(steps[1])) { goTo(2, false); validateAll(steps[1]); return; }
       if (!validateAll(steps[2])) return;
 
-      var ad = document.getElementById('ad').value.trim();
-      var plan = PLANS[selectedPlan()];
-      var found = findClub(clubSel.value);
-      document.getElementById('success-title').textContent = 'Hoş geldin, ' + ad + '!';
-      document.getElementById('success-lead').textContent =
-        plan.name + ' üyeliğin hazır. Ana kulübün ' + CLUBS[found.city].label + ', ' + found.club.district +
-        '. Aylık ücretin ' + plan.price + ', kayıt ücreti yok.';
+      var signupStatus = document.getElementById('signup-status');
+      signupStatus.textContent = '';
+      setBusy(btnSubmit, true, 'Üyelik oluşturuluyor…');
 
-      /* Drop every value, passwords first; nothing leaves the page. */
-      document.getElementById('pass').value = '';
-      document.getElementById('pass2').value = '';
-      clearDraft();
+      api('/auth/register', {
+        paket: selectedPlan(),
+        kulup: clubSel.value,
+        ad: document.getElementById('ad').value.trim(),
+        soyad: document.getElementById('soyad').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        tel: document.getElementById('tel').value,
+        dogum: document.getElementById('bday-iso').value,
+        sifre: document.getElementById('pass').value,
+        kvkk: document.getElementById('kvkk').checked,
+        sozlesme: document.getElementById('sozlesme').checked,
+        kampanya: document.getElementById('kampanya').checked
+      }).then(function (r) {
+        setBusy(btnSubmit, false);
+        if (!r.ok) {
+          var fields = r.data.fields || {};
+          /* Plan / club problems live on step 2; everything else on step 3. */
+          if (fields.club || fields.paket) { goTo(2, false); }
+          var first = showFieldErrors(fields);
+          if (first) first.focus();
+          else signupStatus.textContent = r.data.error || 'Üyelik oluşturulamadı. Tekrar dene.';
+          return;
+        }
 
-      form.hidden = true;
-      document.getElementById('signup-head').hidden = true;
-      var success = document.getElementById('success');
-      success.hidden = false;
-      focusHeading(document.getElementById('success-title'));
+        var m = r.data.member;
+        document.getElementById('success-title').textContent = 'Hoş geldin, ' + m.ad + '!';
+        document.getElementById('success-lead').textContent =
+          m.plan.name + ' üyeliğin hazır. Ana kulübün ' + m.club.city + ', ' + m.club.district +
+          '. Aylık ücretin ' + m.plan.priceText + ', kayıt ücreti yok.';
+
+        /* Clear the passwords from the page; the account is created and you're signed in. */
+        document.getElementById('pass').value = '';
+        document.getElementById('pass2').value = '';
+        clearDraft();
+
+        form.hidden = true;
+        document.getElementById('signup-head').hidden = true;
+        document.getElementById('success').hidden = false;
+        focusHeading(document.getElementById('success-title'));
+      });
     });
 
     goTo(1, false);

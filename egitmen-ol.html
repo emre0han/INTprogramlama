@@ -19,7 +19,7 @@
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body class="inner-page" data-page="egitmen">
-<!-- Frontend only: the application form sends nothing; a valid submit just shows the confirmation. -->
+<!-- The application posts to /api/trainer-applications; admins read it in admin.html. Club options come from /api/catalog. -->
 <a class="skip-link" href="#main">İçeriğe geç</a>
 
 <header class="site-header" id="top">
@@ -228,6 +228,8 @@
                 <p class="field-error" id="kvkk-err" hidden></p>
               </div>
             </div>
+
+            <p class="form-status" id="trainer-error" role="alert"></p>
 
             <div class="form-actions">
               <button type="submit" class="btn btn-red btn-lg btn-block">Başvuruyu Gönder</button>

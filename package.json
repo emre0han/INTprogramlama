@@ -1,0 +1,20 @@
+{
+  "name": "eemgym",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EEMGYM spor salonu sitesi: statik ön yüz + Express/SQLite backend",
+  "main": "server/index.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test",
+    "admin": "node server/create-admin.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

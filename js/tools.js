@@ -1,5 +1,6 @@
 /* EEMGYM — inner pages: calorie + VKİ calculators, trainer application, membership freeze request.
-   Frontend only: no form sends anything to a server. A valid submit shows the confirmation in place.
+   The calculators run in the browser. The trainer application posts to /api/trainer-applications and the
+   freeze request to /api/freeze-requests (member session required); club lists come from /api/catalog.
    Phone and name rules mirror js/auth.js so every form on the site behaves the same. */
 (function () {
   'use strict';
@@ -396,43 +397,150 @@
     });
   }
 
-  /* ---------- Eğitmen başvurusu ---------- */
+  /* ---------- Server ---------- */
+
+  var online = !!window.fetch && location.protocol !== 'file:';
+  var NET_ERROR = 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.';
+
+  function api(path, body) {
+    var opts = { headers: { Accept: 'application/json' }, credentials: 'same-origin' };
+    if (body !== undefined) {
+      opts.method = 'POST';
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(body);
+    }
+    return fetch('/api' + path, opts).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { ok: res.ok, status: res.status, data: data || {} };
+      });
+    }, function () { return { ok: false, status: 0, data: { error: NET_ERROR } }; });
+  }
+
+  function setBusy(btn, busy, text) {
+    if (busy) { btn.setAttribute('data-label', btn.textContent); btn.textContent = text; }
+    else if (btn.hasAttribute('data-label')) btn.textContent = btn.getAttribute('data-label');
+    btn.disabled = busy;
+    btn.setAttribute('aria-busy', busy ? 'true' : 'false');
+  }
+
+  /* Server field errors use the input ids as keys. Returns true when at least one was shown. */
+  function showServerErrors(fields) {
+    var first = null;
+    Object.keys(fields || {}).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      showError(el, fields[id]);
+      if (!first) first = el;
+    });
+    if (first) (first.tagName === 'FIELDSET' ? first.querySelector('input') : first).focus();
+    return !!first;
+  }
+
+  function clubLabel(club, labels) { return club.district + ', EEMGYM ' + (labels[club.type] || club.type); }
+
+  /* Rebuild a club <select> from the catalog; options before the first <optgroup> stay. */
+  function fillClubSelect(sel, catalog) {
+    var keep = sel.value;
+    Array.prototype.slice.call(sel.querySelectorAll('optgroup')).forEach(function (g) { g.remove(); });
+    catalog.cities.forEach(function (city) {
+      if (!city.clubs.length) return;
+      var g = document.createElement('optgroup');
+      g.label = city.label;
+      city.clubs.forEach(function (club) {
+        var o = document.createElement('option');
+        o.value = club.id;
+        o.textContent = clubLabel(club, catalog.typeLabels);
+        g.appendChild(o);
+      });
+      sel.appendChild(g);
+    });
+    sel.value = keep;
+    if (sel.value !== keep) sel.value = '';
+  }
+
+  var catalogReq = null;
+  function loadCatalog() {
+    if (!catalogReq) catalogReq = api('/catalog').then(function (r) { return r.ok ? r.data : null; });
+    return catalogReq;
+  }
+
+  /* ---------- Hakkımızda: club list from the catalog ---------- */
+
+  if (page === 'hakkimizda' && online) {
+    var clubList = document.querySelector('.club-list');
+    if (clubList) loadCatalog().then(function (cat) {
+      if (!cat) return; // keep the static list
+      clubList.innerHTML = '';
+      cat.cities.forEach(function (city) {
+        city.clubs.forEach(function (club) {
+          var li = document.createElement('li');
+          li.className = 'club-row';
+          var c = document.createElement('span'); c.className = 'club-city'; c.textContent = city.label;
+          var d = document.createElement('span'); d.className = 'club-district'; d.textContent = club.district;
+          var t = document.createElement('span'); t.className = 'club-type'; t.textContent = 'EEMGYM ';
+          var b = document.createElement('b'); b.textContent = cat.typeLabels[club.type] || club.type;
+          t.appendChild(b);
+          li.appendChild(c); li.appendChild(d); li.appendChild(t);
+          clubList.appendChild(li);
+        });
+      });
+    });
+  }
+
+  /* ---------- Eğitmen ol ---------- */
 
   if (page === 'egitmen') {
     var tForm = document.getElementById('trainer-form');
+    var tStatus = document.getElementById('trainer-error');
+    var tBtn = tForm.querySelector('button[type="submit"]');
     initForm(tForm);
+    if (online) loadCatalog().then(function (cat) { if (cat) fillClubSelect(tForm.tercih, cat); });
 
     tForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      tStatus.textContent = '';
       if (!validateAll(tForm)) return;
 
       var name = tForm.adsoyad.value.trim().split(/\s+/)[0];
       var specs = Array.prototype.map.call(tForm.querySelectorAll('input[name="uzmanlik"]:checked'), function (c) { return c.value; });
       var years = parseNum(tForm.deneyim.value);
+      var tercih = selectedText(tForm.tercih);
 
-      document.getElementById('trainer-done-title').textContent = 'Başvurun alındı, ' + name;
-      document.getElementById('trainer-done-text').textContent =
-        'Başvurunu kulüp müdürü ve eğitmen ekibi okuyacak. Uygun bir pozisyon olduğunda ' +
-        formatPhone(tForm.tel.value) + ' numarasından seni arayacağız.';
-      fillRows(document.getElementById('trainer-done-rows'), [
-        ['Kulüp tercihi', selectedText(tForm.tercih)],
-        ['Uzmanlık', specs.join(', ')],
-        ['Deneyim', years === 0 ? 'Yeni mezun' : years + ' yıl']
-      ]);
-
-      document.getElementById('trainer-form-wrap').hidden = true;
-      document.getElementById('trainer-done').hidden = false;
-      focusHeading(document.getElementById('trainer-done-title'));
+      setBusy(tBtn, true, 'Gönderiliyor…');
+      api('/trainer-applications', {
+        adsoyad: tForm.adsoyad.value, tel: tForm.tel.value, email: tForm.email.value, tercih: tForm.tercih.value,
+        uzmanlik: specs, deneyim: years, sertifika: tForm.sertifika.value, not: tForm.not.value, kvkk: tForm.kvkk.checked
+      }).then(function (r) {
+        setBusy(tBtn, false);
+        if (!r.ok) {
+          if (!showServerErrors(r.data.fields)) tStatus.textContent = r.data.error || NET_ERROR;
+          return;
+        }
+        document.getElementById('trainer-done-title').textContent = 'Başvurun alındı, ' + name;
+        document.getElementById('trainer-done-text').textContent =
+          'Başvurunu kulüp müdürü ve eğitmen ekibi okuyacak. Uygun bir pozisyon olduğunda ' +
+          formatPhone(tForm.tel.value) + ' numarasından seni arayacağız.';
+        fillRows(document.getElementById('trainer-done-rows'), [
+          ['Kulüp tercihi', tercih],
+          ['Uzmanlık', specs.join(', ')],
+          ['Deneyim', years === 0 ? 'Yeni mezun' : years + ' yıl']
+        ]);
+        document.getElementById('trainer-form-wrap').hidden = true;
+        document.getElementById('trainer-done').hidden = false;
+        focusHeading(document.getElementById('trainer-done-title'));
+      });
     });
   }
 
-  /* ---------- Üyelik dondurma (rules from uyelik-sozlesmesi.html, section 7) ---------- */
+  /* ---------- Üyelik dondurma (uyelik-sozlesmesi.html 7. madde; sunucuda server/forms.js yeniden kontrol eder) ---------- */
 
   if (page === 'dondurma') {
     var fForm = document.getElementById('freeze-form');
-    var MIN_DAYS = 7;     /* data-assumed: en az 7 günlük bloklar */
-    var PAID_MAX = 90;    /* data-assumed: ücretli dondurma en fazla 3 ay */
-    var PAID_MONTH = 250; /* data-assumed: ₺250 / ay */
+    var MIN_DAYS = 7;     /* en az 7 günlük bloklar */
+    var PAID_MAX = 90;    /* ücretli dondurma en fazla 3 ay */
+    var PAID_MONTH = 250; /* ₺250 / ay */
+    var usedFree = 0;     /* bu yıl kullanılan ücretsiz gün (sunucudan gelir) */
+    var member = null;
     var start = fForm.baslangic;
     var days = fForm.sure;
     var reason = fForm.sebep;
@@ -440,13 +548,16 @@
     var noteLabel = document.getElementById('aciklama-label');
     var sum = document.getElementById('freeze-sum');
     var hint = document.getElementById('sure-hint');
+    var fStatus = document.getElementById('freeze-error');
+    var fBtn = fForm.querySelector('button[type="submit"]');
+    var lead = document.getElementById('freeze-lead');
 
     start.min = isoOf(today());
     start.max = isoOf(addDays(today(), 365));
 
     function freeDays() {
       var r = fForm.querySelector('input[name="odeme"]:checked');
-      return r ? Number(r.getAttribute('data-free')) : null;
+      return r ? Math.max(0, Number(r.getAttribute('data-free')) - usedFree) : null;
     }
 
     custom.startDate = function (el, v) {
@@ -497,7 +608,7 @@
       text += p.paid
         ? p.free + ' günü ücretsiz hakkından, ' + p.paid + ' günü ücretli dondurmadan karşılanır: ' + p.months + ' ay × ' + lira(PAID_MONTH) + ' = ' + lira(p.cost) + '.'
         : p.n + ' günün tamamı ücretsiz hakkından karşılanır.';
-      text += ' Bu yıl daha önce dondurma kullandıysan ücretsiz günlerin azalır; kesin hesap onay mesajında yazar.';
+      if (usedFree) text += ' Bu yıl kullandığın ' + usedFree + ' ücretsiz gün hesaptan düşüldü.';
       sum.textContent = text;
     }
 
@@ -506,6 +617,62 @@
       note.required = needs;
       noteLabel.textContent = needs ? 'Açıklama' : 'Açıklama (isteğe bağlı)';
       if (!needs && note.hasAttribute('aria-invalid')) showError(note, '');
+    }
+
+    function isoToLong(iso) { return longDate(parseDate(iso)); }
+
+    /* Name, phone and club come from the member account: those rows are hidden and skipped. */
+    function useMember(m) {
+      member = m;
+      Array.prototype.forEach.call(fForm.querySelectorAll('[data-member-row]'), function (row) {
+        row.hidden = true;
+        Array.prototype.forEach.call(row.querySelectorAll('input, select'), function (el) { el.disabled = true; });
+      });
+      var who = document.getElementById('freeze-who');
+      who.textContent = 'Talep ' + m.ad + ' ' + m.soyad + ' adına oluşturulacak. Ana kulüp: ' + m.club.city + ', ' + m.club.district + '.';
+      who.hidden = false;
+      lead.textContent = usedFree
+        ? 'Açıklama dışındaki tüm alanlar zorunlu. Bu yıl ' + usedFree + ' ücretsiz dondurma günü kullandın.'
+        : 'Açıklama dışındaki tüm alanlar zorunlu.';
+    }
+
+    function showOpen(req) {
+      var box = document.getElementById('freeze-open');
+      var pending = req.status === 'beklemede';
+      box.querySelector('.notice-title').textContent = pending ? 'Onay bekleyen bir dondurma talebin var'
+        : (req.phase === 'dondu' ? 'Üyeliğin şu an dondurulmuş' : 'Onaylanmış bir dondurman var');
+      fillRows(document.getElementById('freeze-open-rows'), [
+        ['Başlangıç', isoToLong(req.start)],
+        ['Dönüş', isoToLong(req.end)],
+        ['Süre', req.days + ' gün'],
+        ['Ücretli kısım', req.paidDays ? req.paidDays + ' gün, ' + req.costText : 'Yok']
+      ]);
+      var cancel = document.getElementById('freeze-cancel');
+      cancel.hidden = !pending;
+      cancel.setAttribute('data-id', req.id);
+      box.hidden = false;
+      lead.hidden = true;
+      fForm.hidden = true;
+    }
+
+    function loadState() {
+      fForm.hidden = true;
+      return Promise.all([api('/freeze-requests'), api('/me')]).then(function (rs) {
+        var fr = rs[0], me = rs[1];
+        if (fr.status === 401 || me.status === 401) {
+          document.getElementById('freeze-login').hidden = false;
+          lead.hidden = true;
+          return;
+        }
+        if (!fr.ok || !me.ok) { fStatus.textContent = fr.data.error || me.data.error || NET_ERROR; return; }
+        usedFree = fr.data.usedFreeDays || 0;
+        if (fr.data.open) { showOpen(fr.data.open); return; }
+        useMember(me.data.member);
+        document.getElementById('freeze-open').hidden = true;
+        lead.hidden = false;
+        fForm.hidden = false;
+        updateSummary();
+      });
     }
 
     initForm(fForm);
@@ -517,39 +684,51 @@
     });
     syncReason();
     updateSummary();
+    if (online) loadState();
+
+    document.getElementById('freeze-cancel').addEventListener('click', function (e) {
+      var btn = e.currentTarget;
+      if (!window.confirm('Onay bekleyen dondurma talebin iptal edilsin mi?')) return;
+      btn.disabled = true;
+      api('/freeze-requests/' + btn.getAttribute('data-id') + '/cancel', {}).then(function (r) {
+        btn.disabled = false;
+        if (!r.ok) { fStatus.textContent = r.data.error || NET_ERROR; return; }
+        loadState();
+      });
+    });
 
     fForm.addEventListener('submit', function (e) {
       e.preventDefault();
+      fStatus.textContent = '';
       if (!validateAll(fForm)) return;
-      var p = plan();
-      var name = fForm.adsoyad.value.trim().split(/\s+/)[0];
+      var odeme = fForm.querySelector('input[name="odeme"]:checked').value;
 
-      document.getElementById('freeze-done-title').textContent = 'Dondurma talebin oluşturuldu, ' + name;
-      document.getElementById('freeze-done-text').textContent =
-        'Talebin onaylandığında ' + formatPhone(fForm.tel.value) + ' numarasına SMS göndereceğiz. Dönüş günü üye kartınla yeniden giriş yapabilirsin.';
-      fillRows(document.getElementById('freeze-done-rows'), [
-        ['Ana kulüp', selectedText(fForm.kulup)],
-        ['Başlangıç', longDate(p.start)],
-        ['Dönüş', longDate(p.back)],
-        ['Süre', p.n + ' gün'],
-        ['Ücretli kısım', p.paid ? p.paid + ' gün, ' + lira(p.cost) : 'Yok']
-      ]);
-
-      document.getElementById('freeze-form-wrap').hidden = true;
-      document.getElementById('freeze-done').hidden = false;
-      focusHeading(document.getElementById('freeze-done-title'));
-    });
-
-    document.getElementById('freeze-again').addEventListener('click', function () {
-      fForm.reset();
-      Array.prototype.forEach.call(fForm.querySelectorAll('[aria-invalid]'), function (el) { el.removeAttribute('aria-invalid'); });
-      Array.prototype.forEach.call(fForm.querySelectorAll('.field-error'), function (el) { el.textContent = ''; el.hidden = true; });
-      syncReason();
-      updateSummary();
-      document.getElementById('freeze-done').hidden = true;
-      document.getElementById('freeze-form-wrap').hidden = false;
-      focusHeading(document.querySelector('#freeze-form-wrap .step-title'));
-      fForm.adsoyad.focus({ preventScroll: true });
+      setBusy(fBtn, true, 'Gönderiliyor…');
+      api('/freeze-requests', {
+        odeme: odeme, baslangic: isoOf(parseDate(start.value)), sure: Number(days.value.trim()),
+        sebep: reason.value, aciklama: note.value
+      }).then(function (r) {
+        setBusy(fBtn, false);
+        if (r.status === 401) { window.location.assign('giris.html?next=uyelik-dondurma.html'); return; }
+        if (!r.ok) {
+          if (!showServerErrors(r.data.fields)) fStatus.textContent = r.data.error || NET_ERROR;
+          return;
+        }
+        var q = r.data.request;
+        document.getElementById('freeze-done-title').textContent = 'Dondurma talebin oluşturuldu, ' + member.ad;
+        document.getElementById('freeze-done-text').textContent =
+          'Talebin kulübünde kontrol edilecek. Durumunu üye panelinden takip edebilirsin; dönüş günü üyeliğin kendiliğinden yeniden açılır.';
+        fillRows(document.getElementById('freeze-done-rows'), [
+          ['Ana kulüp', member.club.city + ', ' + member.club.district],
+          ['Başlangıç', isoToLong(q.start)],
+          ['Dönüş', isoToLong(q.end)],
+          ['Süre', q.days + ' gün'],
+          ['Ücretli kısım', q.paidDays ? q.paidDays + ' gün, ' + q.costText : 'Yok']
+        ]);
+        document.getElementById('freeze-form-wrap').hidden = true;
+        document.getElementById('freeze-done').hidden = false;
+        focusHeading(document.getElementById('freeze-done-title'));
+      });
     });
   }
 })();
