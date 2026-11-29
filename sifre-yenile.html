@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yeni Şifre | EEMGYM</title>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23D6182C'/%3E%3Cpath d='M9 7h14v4h-9v3h8v4h-8v3h9v4H9z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page" data-page="new-password">
+<!-- Opened from the reset link (?token=…); posts to /api/auth/reset. -->
+<a class="skip-link" href="#main">İçeriğe geç</a>
+
+<header class="site-header auth-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html" aria-label="EEMGYM ana sayfa">
+      <svg class="brand-mark" viewBox="0 0 22 28" aria-hidden="true"><path d="M7 0h15L15 28H0z" fill="currentColor"/></svg>
+      <span class="brand-word">EEMGYM</span>
+    </a>
+    <div class="header-actions">
+      <a class="back-link" href="index.html">Ana sayfa</a>
+      <a class="btn btn-outline btn-sm" href="giris.html">Üye Girişi</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="auth-split">
+  <aside class="auth-visual" aria-hidden="true">
+    <img src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=1400&q=70&auto=format" alt="">
+  </aside>
+
+  <div class="auth-panel">
+    <section class="auth-card" id="np-view" aria-labelledby="np-title">
+      <h1 id="np-title" class="auth-title" tabindex="-1">Yeni şifre belirle</h1>
+      <p class="auth-sub">Kaydettiğinde açık olan tüm oturumların kapanır; yeni şifrenle tekrar giriş yaparsın.</p>
+
+      <form id="np-form" class="auth-form" novalidate>
+        <div class="field">
+          <label for="pass">Yeni şifre</label>
+          <div class="pass-wrap">
+            <input id="pass" name="sifre" type="password" autocomplete="new-password" required minlength="8" data-validate="password"
+                   aria-describedby="pass-hint pass-err">
+            <button type="button" class="pass-toggle" aria-controls="pass" aria-pressed="false" aria-label="Şifreyi göster">Göster</button>
+          </div>
+          <p class="field-hint" id="pass-hint">En az 8 karakter; harf ve rakam birlikte.</p>
+          <p class="field-error" id="pass-err" hidden></p>
+        </div>
+        <div class="field">
+          <label for="pass2">Yeni şifre tekrar</label>
+          <div class="pass-wrap">
+            <input id="pass2" name="sifre2" type="password" autocomplete="new-password" required data-validate="match" data-match="pass"
+                   aria-describedby="pass2-err">
+            <button type="button" class="pass-toggle" aria-controls="pass2" aria-pressed="false" aria-label="Şifreyi göster">Göster</button>
+          </div>
+          <p class="field-error" id="pass2-err" hidden></p>
+        </div>
+        <button type="submit" class="btn btn-red btn-block btn-lg">Şifreyi Kaydet</button>
+        <p class="form-status" id="np-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="auth-card" id="np-done" aria-labelledby="np-done-title" hidden>
+      <h1 id="np-done-title" class="auth-title" tabindex="-1">Şifren yenilendi</h1>
+      <p class="auth-sub">Artık yeni şifrenle giriş yapabilirsin.</p>
+      <a class="btn btn-red btn-block btn-lg" href="giris.html" style="margin-top:32px">Giriş Yap</a>
+    </section>
+
+    <section class="auth-card" id="np-expired" aria-labelledby="np-expired-title" hidden>
+      <h1 id="np-expired-title" class="auth-title" tabindex="-1">Bağlantı geçersiz</h1>
+      <p class="auth-sub">Bu bağlantının süresi dolmuş ya da daha önce kullanılmış. Giriş sayfasındaki “Şifremi unuttum” ile yeni bir bağlantı iste.</p>
+      <a class="btn btn-red btn-block btn-lg" href="giris.html" style="margin-top:32px">Girişe Dön</a>
+    </section>
+  </div>
+</main>
+
+<footer class="auth-footer">
+  <div class="auth-footer-inner">
+    <p>© 2026 EEMGYM Spor Kulüpleri</p>
+    <ul>
+      <li><a href="index.html#sss">Sık sorulan sorular</a></li>
+      <li><a href="mailto:merhaba@eemgym.example">merhaba@eemgym.example</a></li>
+      <li><a href="kvkk.html">KVKK aydınlatma metni</a></li>
+      <li><a href="uyelik-sozlesmesi.html">Üyelik sözleşmesi</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="js/auth.js" defer></script>
+</body>
+</html>

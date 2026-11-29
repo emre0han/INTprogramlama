@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="css/auth.css">
 </head>
 <body class="auth-page" data-page="login">
-<!-- Frontend only: no request is sent anywhere. Wire the forms to the real auth API later. -->
+<!-- Forms post to the Express API under /api (server/api.js). Run with "npm start". -->
 <a class="skip-link" href="#main">İçeriğe geç</a>
 
 <header class="site-header auth-header">
@@ -92,6 +92,7 @@
           <p class="field-error" id="reset-email-err" hidden></p>
         </div>
         <button type="submit" class="btn btn-red btn-block btn-lg">Bağlantı Gönder</button>
+        <p class="form-status" id="reset-status" role="status" aria-live="polite"></p>
       </form>
 
       <div class="notice notice-ok" id="reset-done" hidden>

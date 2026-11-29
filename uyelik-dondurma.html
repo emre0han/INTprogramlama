@@ -19,7 +19,7 @@
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body class="inner-page" data-page="dondurma">
-<!-- Frontend only: the request form sends nothing. Freeze rules mirror uyelik-sozlesmesi.html section 7 (data-assumed values). -->
+<!-- The request posts to /api/freeze-requests and needs a member session; admins approve it in admin.html. Freeze rules mirror uyelik-sozlesmesi.html section 7 and server/forms.js. -->
 <a class="skip-link" href="#main">İçeriğe geç</a>
 
 <header class="site-header" id="top">
@@ -103,10 +103,25 @@
     <div class="form-panel" id="talep">
       <div id="freeze-form-wrap">
         <h2 class="step-title">Dondurma talebi</h2>
-        <p class="form-panel-lead">Açıklama dışındaki tüm alanlar zorunlu.</p>
+        <p class="form-panel-lead" id="freeze-lead">Açıklama dışındaki tüm alanlar zorunlu.</p>
+
+        <div class="notice notice-info" id="freeze-login" hidden>
+          <p class="notice-title">Talep için giriş yap</p>
+          <p>Dondurma talebi üyeliğine bağlı oluşturulur; ad, telefon ve ana kulüp bilgilerin hesabından alınır.</p>
+          <p class="notice-actions"><a class="btn btn-red" href="giris.html?next=uyelik-dondurma.html">Üye Girişi</a></p>
+        </div>
+
+        <div class="notice notice-info" id="freeze-open" hidden>
+          <p class="notice-title">Açık bir dondurma talebin var</p>
+          <dl class="result-rows" id="freeze-open-rows"></dl>
+          <p class="notice-actions"><button type="button" class="link-btn" id="freeze-cancel" hidden>Talebi iptal et</button></p>
+        </div>
+
+        <p class="form-status" id="freeze-error" role="alert"></p>
 
         <form id="freeze-form" class="auth-form" novalidate>
-          <div class="field-row">
+          <p class="freeze-who" id="freeze-who" hidden></p>
+          <div class="field-row" data-member-row>
               <div class="field">
                 <label for="adsoyad">Ad soyad</label>
                 <input id="adsoyad" name="adsoyad" type="text" autocomplete="name" required maxlength="40" data-filter="name" data-validate="fullname" aria-describedby="adsoyad-err">
@@ -121,7 +136,7 @@
               </div>
             </div>
 
-          <div class="field-row">
+          <div class="field-row" data-member-row>
             <div class="field">
               <label for="uye">Üye numarası veya e-posta</label>
               <input id="uye" name="uye" type="text" autocomplete="email" autocapitalize="off" spellcheck="false" required data-validate="memberOrEmail"
@@ -218,7 +233,7 @@
         <dl class="result-rows" id="freeze-done-rows"></dl>
         <div class="form-done-actions">
           <a class="btn btn-outline" href="index.html">Ana Sayfaya Dön</a>
-          <button type="button" class="link-btn" id="freeze-again">Yeni talep oluştur</button>
+          <a class="btn btn-red" href="uye-paneli.html">Üye Paneline Git</a>
         </div>
       </section>
     </div>

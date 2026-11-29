@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="css/auth.css">
 </head>
 <body class="auth-page" data-page="signup">
-<!-- Frontend only: nothing is sent; passwords are never stored. Plan and club choice live in sessionStorage. -->
+<!-- Plans and clubs come from /api/catalog; the form posts to /api/auth/register. Plan and club choice live in sessionStorage. -->
 <a class="skip-link" href="#main">İçeriğe geç</a>
 
 <header class="site-header auth-header">
@@ -35,6 +35,11 @@
     <div class="signup-head" id="signup-head">
       <h1 class="auth-title">Üyeliğini başlat</h1>
       <p class="auth-sub">Üç adım, yaklaşık iki dakika. Kayıt ücreti yok, ilk antrenman programın hediye.</p>
+    </div>
+
+    <div class="notice notice-error" id="signup-load-error" role="alert" hidden>
+      <p class="notice-title">Paketler yüklenemedi</p>
+      <p></p>
     </div>
 
     <form id="signup-form" class="signup-grid" novalidate>
@@ -216,6 +221,7 @@
               <span>Kampanya ve yeni ders duyurularını e-posta ve SMS ile almak istiyorum. (İsteğe bağlı)</span>
             </label>
           </div>
+          <p class="form-status" id="signup-status" role="status" aria-live="polite"></p>
         </section>
       </div>
 
@@ -254,9 +260,9 @@
 
       <ol class="next-steps">
         <li>
-          <h3>Üye paneline gir</h3>
-          <p>Kayıtta kullandığın e-posta ve şifreyle giriş yap. Ders yerini ayırtır, dondurma günlerini ve antrenman programını görürsün.</p>
-          <a class="text-link" href="giris.html">Üye paneline git</a>
+          <h3>Üye panelini gör</h3>
+          <p>Oturumun açıldı. Panelde paketini, ana kulübünü ve girebildiğin tüm salonları görürsün; sonraki girişlerde kayıtta kullandığın e-posta ya da telefonla gir.</p>
+          <a class="text-link" href="uye-paneli.html">Üye paneline git</a>
         </li>
         <li>
           <h3>İlk ziyaretini planla</h3>
