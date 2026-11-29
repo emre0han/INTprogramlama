@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Üye Girişi | EEMGYM</title>
+  <meta name="description" content="EEMGYM üye girişi: ders rezervasyonların, üyelik bilgilerin ve antrenman kayıtların tek yerde.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23D6182C'/%3E%3Cpath d='M9 7h14v4h-9v3h8v4h-8v3h9v4H9z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page" data-page="login">
+<!-- Frontend only: no request is sent anywhere. Wire the forms to the real auth API later. -->
+<a class="skip-link" href="#main">İçeriğe geç</a>
+
+<header class="site-header auth-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html" aria-label="EEMGYM ana sayfa">
+      <svg class="brand-mark" viewBox="0 0 22 28" aria-hidden="true"><path d="M7 0h15L15 28H0z" fill="currentColor"/></svg>
+      <span class="brand-word">EEMGYM</span>
+    </a>
+    <div class="header-actions">
+      <a class="back-link" href="index.html">Ana sayfa</a>
+      <a class="btn btn-red btn-sm" href="uye-ol.html">Üye Ol</a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="auth-split">
+  <aside class="auth-visual" aria-hidden="true">
+    <img src="https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=1400&q=70&auto=format" alt="">
+    <div class="auth-visual-copy">
+      <p class="auth-visual-title">Bugünkü dersin hazır</p>
+      <p>Rezervasyonların, dondurma günlerin ve kaldırdığın her kilo tek hesapta.</p>
+    </div>
+  </aside>
+
+  <div class="auth-panel">
+    <!-- Login -->
+    <section class="auth-card" id="login-view" aria-labelledby="login-title">
+      <h1 id="login-title" class="auth-title" tabindex="-1">Üye girişi</h1>
+      <p class="auth-sub">Üye paneline e-posta adresin ya da telefon numaranla gir.</p>
+
+      <form id="login-form" class="auth-form" novalidate>
+        <div class="field">
+          <label for="login-id">E-posta veya telefon</label>
+          <input id="login-id" name="id" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" required
+                 data-validate="emailOrPhone" aria-describedby="login-id-err">
+          <p class="field-error" id="login-id-err" hidden></p>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="login-pass">Şifre</label>
+            <button type="button" class="link-btn" id="forgot-open" aria-controls="reset-view" aria-expanded="false">Şifremi unuttum</button>
+          </div>
+          <div class="pass-wrap">
+            <input id="login-pass" name="password" type="password" autocomplete="current-password" required minlength="8"
+                   aria-describedby="login-pass-err">
+            <button type="button" class="pass-toggle" aria-controls="login-pass" aria-pressed="false" aria-label="Şifreyi göster">Göster</button>
+          </div>
+          <p class="field-error" id="login-pass-err" hidden></p>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" name="remember" id="remember">
+          <span>Beni hatırla</span>
+        </label>
+
+        <button type="submit" class="btn btn-red btn-block btn-lg">Giriş Yap</button>
+        <p class="form-status" id="login-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <p class="auth-switch">Hesabın yok mu? <a href="uye-ol.html">Üye ol</a></p>
+    </section>
+
+    <!-- Password reset (inline step) -->
+    <section class="auth-card" id="reset-view" aria-labelledby="reset-title" hidden>
+      <h1 id="reset-title" class="auth-title" tabindex="-1">Şifreni yenile</h1>
+      <p class="auth-sub">Üyelikte kullandığın e-posta adresini yaz, yeni şifre bağlantısını oraya gönderelim.</p>
+
+      <form id="reset-form" class="auth-form" novalidate>
+        <div class="field">
+          <label for="reset-email">E-posta</label>
+          <input id="reset-email" name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" required
+                 aria-describedby="reset-email-err">
+          <p class="field-error" id="reset-email-err" hidden></p>
+        </div>
+        <button type="submit" class="btn btn-red btn-block btn-lg">Bağlantı Gönder</button>
+      </form>
+
+      <div class="notice notice-ok" id="reset-done" hidden>
+        <p class="notice-title" id="reset-done-title" tabindex="-1">Bağlantı yolda</p>
+        <p><strong id="reset-done-email"></strong> adresine bir şifre yenileme bağlantısı gönderdik. Bağlantı <span data-assumed>5 dakika</span> geçerli; gelen kutunda yoksa gereksiz klasörüne bak.</p>
+      </div>
+
+      <button type="button" class="btn btn-outline btn-block" id="forgot-close">Girişe Dön</button>
+    </section>
+  </div>
+</main>
+
+<footer class="auth-footer">
+  <div class="auth-footer-inner">
+    <p>© 2026 EEMGYM Spor Kulüpleri</p>
+    <ul>
+      <li><a href="index.html#sss">Sık sorulan sorular</a></li>
+      <li><a href="mailto:merhaba@eemgym.example">merhaba@eemgym.example</a></li>
+      <li><a href="kvkk.html">KVKK aydınlatma metni</a></li>
+      <li><a href="uyelik-sozlesmesi.html">Üyelik sözleşmesi</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="js/auth.js" defer></script>
+</body>
+</html>

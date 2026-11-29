@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EEMGYM | Spor Kulüpleri, Grup Dersleri ve Açık Hava Toplulukları</title>
+  <meta name="description" content="EEMGYM: İstanbul, Ankara, İzmir ve Sivas'ta 15 spor kulübü. Tek üyelikle tüm kulüplere gir, grup derslerine katıl, açık hava gruplarıyla antrenman yap.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="EEMGYM Spor Kulüpleri">
+  <meta property="og:description" content="Tek üyelik, 4 şehirde 15 kulüp, sabah 06.00'dan gece yarısına kadar açık.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=1200&h=630&fit=crop&q=70">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23D6182C'/%3E%3Cpath d='M9 7h14v4h-9v3h8v4h-8v3h9v4H9z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "Üyeliğime ara verebilir miyim?", "acceptedAnswer": {"@type": "Answer", "text": "Evet. Aylık ödemeli üyeliklerde yılda 15 gün, 12 ayı peşin ödeyen üyelerde 30 gün ücretsiz dondurma hakkın var. Dondurmayı üye panelinden ya da kulüp resepsiyonundan başlatırsın, en az 7 günlük bloklar halinde kullanılır ve taahhüt süren o kadar uzar."}},
+      {"@type": "Question", "name": "Ücretsiz günlerim bitince ne olur?", "acceptedAnswer": {"@type": "Answer", "text": "Ücretli dondurmaya geçebilirsin: ayda ₺250 ödeyerek üyeliğini en fazla 3 ay bekletirsin. Bu sürede aylık paket ücretin alınmaz, döndüğünde fiyatın aynı kalır."}},
+      {"@type": "Question", "name": "Yanımda bir arkadaşımı getirebilir miyim?", "acceptedAnswer": {"@type": "Answer", "text": "Plus üyeler her ay bir misafiri ücretsiz getirir. Diğer paketlerde günlük misafir girişi ₺300. Misafirini üye panelinden ekle ya da resepsiyona bildir; girişte kimliğini göstermesi yeterli."}},
+      {"@type": "Question", "name": "Havuz ve sauna hangi pakete dahil?", "acceptedAnswer": {"@type": "Answer", "text": "Havuz, sauna ve buhar odası yalnızca Plus pakette ve EEMGYM Plus kulüplerinde var. Tek Kulüp veya Tüm Şehir üyesiysen paketini istediğin ay Plus'a yükseltebilirsin; aradaki fark aylık ücretine yansır."}},
+      {"@type": "Question", "name": "Grup derslerine nasıl yer ayırtırım?", "acceptedAnswer": {"@type": "Answer", "text": "Tüm paketlerde grup dersleri sınırsız. Yerini üye panelinden dersten 48 saat önce ayırtabilirsin; Tüm Şehir ve Plus üyeleri Stüdyo derslerine 72 saat önceden girer. Gelemeyeceksen dersten 2 saat önce iptal et ki yer başkasına geçsin."}},
+      {"@type": "Question", "name": "Kişisel antrenör seanslarında indirim var mı?", "acceptedAnswer": {"@type": "Answer", "text": "Plus paketinde ayda iki seans zaten dahil. Tüm üyeler ek seans paketlerinde %20 indirim alır; indirim, paketi üye panelinden veya kulüp resepsiyonundan aldığında otomatik uygulanır."}},
+      {"@type": "Question", "name": "Üyeliğimi nasıl iptal ederim?", "acceptedAnswer": {"@type": "Answer", "text": "Paketler 12 ay taahhütlü. Taahhüt bittikten sonra üye panelinden veya kulüp resepsiyonundan 30 gün önceden bildirerek iptal edebilirsin. Taşınma ya da sağlık raporu gibi durumlarda taahhüt dolmadan cezasız çıkış için kulüp müdürüyle görüş."}},
+      {"@type": "Question", "name": "İlk antrenmana gelirken yanıma ne almalıyım?", "acceptedAnswer": {"@type": "Answer", "text": "Kimliğin, salon içinde giyeceğin temiz spor ayakkabı, bir havlu ve su şişesi yeterli. Dolaplar üye kartınla kilitlenir, kilit getirmene gerek yok. İlk gelişinde eğitmenle vücut analizini yapıp hediye programını birlikte yazarsınız."}}
+    ]
+  }
+  </script>
+</head>
+<body>
+<!-- EEMGYM: original gym brand, visual DNA inspired by the reference screenshots.
+     Photographs are Unsplash stand-ins; the client supplies real club photography.
+     Prices, club count and hours are assumed (data-assumed). -->
+<a class="skip-link" href="#main">İçeriğe geç</a>
+
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="#top" aria-label="EEMGYM ana sayfa">
+      <svg class="brand-mark" viewBox="0 0 22 28" aria-hidden="true"><path d="M7 0h15L15 28H0z" fill="currentColor"/></svg>
+      <span class="brand-word">EEMGYM</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Ana menü">
+      <ul>
+        <li><a href="#kulupler">Kulüpler</a></li>
+        <li><a href="#uyelik">Üyelik</a></li>
+        <li><a href="#topluluk">Topluluk</a></li>
+        <li><a href="#dersler">Grup Dersleri</a></li>
+        <li><a href="#sss">SSS</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a class="login-link" href="giris.html">Üye Girişi</a>
+      <a class="btn btn-red btn-sm" href="uye-ol.html">Üye Ol</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menüyü aç">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav aria-label="Mobil menü">
+      <ul>
+        <li><a href="#kulupler">Kulüpler</a></li>
+        <li><a href="#uyelik">Üyelik</a></li>
+        <li><a href="#topluluk">Topluluk</a></li>
+        <li><a href="#dersler">Grup Dersleri</a></li>
+        <li><a href="#sss">SSS</a></li>
+      </ul>
+    </nav>
+    <div class="mobile-menu-foot">
+      <a class="btn btn-red btn-block" href="uye-ol.html">Üyeliğini Başlat</a>
+      <a class="btn btn-outline btn-block" href="giris.html">Üye Girişi</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-title" data-enter>
+    <img class="hero-img"
+         src="https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=2000&q=70&auto=format"
+         srcset="https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=800&q=70&auto=format 800w,
+                 https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=1400&q=70&auto=format 1400w,
+                 https://images.unsplash.com/photo-1574680096145-d05b474e2155?w=2000&q=70&auto=format 2000w"
+         sizes="100vw"
+         alt="Karanlık bir salonda omzundaki barla squat'a hazırlanan kadın sporcu"
+         fetchpriority="high">
+    <div class="hero-content">
+      <h1 id="hero-title" class="hero-title">
+        <span class="line"><span>Ter burada,</span></span>
+        <span class="line"><span>bahane kapıda.</span></span>
+      </h1>
+      <p class="hero-lead">İstanbul, Ankara, İzmir ve Sivas'ta <span data-assumed>15 kulüp</span>. Tek üyelikle hepsine gir, <span data-assumed>06.00'dan gece yarısına</span> kadar çalış.</p>
+      <div class="hero-actions">
+        <a class="btn btn-red btn-lg" href="uye-ol.html">Üyeliğini Başlat</a>
+        <a class="btn btn-ghost btn-lg" href="#kulupler">Kulüp Bul</a>
+      </div>
+    </div>
+    <a class="scroll-cue" href="#neler-var">
+      <span>Keşfet</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </section>
+
+  <!-- INTRO + 3 CARDS -->
+  <section class="section intro" id="neler-var" aria-labelledby="intro-title">
+    <div class="wrap">
+      <header class="section-head center">
+        <h2 id="intro-title" class="display-2">Antrenmanın kulüpte başlar, her yerde devam eder</h2>
+        <p class="lead">Yeni nesil ekipmanlar, sana program yazan eğitmenler ve haftanın her günü dolu bir ders takvimi. Kulübe gelemediğin gün üye panelindeki video antrenmanlar, hava güzelse açık hava grupları seni bekliyor.</p>
+      </header>
+
+      <div class="grid-3">
+        <article class="card">
+          <a class="card-link" href="#kulupler">
+            <div class="frame ratio-16x9">
+              <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=900&q=70&auto=format" alt="Dambıl rafları ve ağırlık istasyonlarıyla geniş, aydınlık bir spor salonu" loading="lazy">
+            </div>
+            <h3 class="card-title">Kulüplerde</h3>
+            <p class="card-text">Serbest ağırlık, kardiyo ve fonksiyonel alanları ayrı tasarlanmış, kalabalık saatlerde bile nefes alan salonlar.</p>
+          </a>
+        </article>
+        <article class="card">
+          <a class="card-link" href="giris.html">
+            <div class="frame ratio-16x9">
+              <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=900&q=70&auto=format" alt="Pencere önünde minder üzerinde mekik çeken kadın" loading="lazy">
+            </div>
+            <h3 class="card-title">Evde ve yolda</h3>
+            <p class="card-text">Üye panelinde 300'den fazla video antrenman. Tarayıcıdan aç, otel odasında da salondaki programına sadık kal.</p>
+          </a>
+        </article>
+        <article class="card">
+          <a class="card-link" href="#topluluk">
+            <div class="frame ratio-16x9">
+              <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=900&q=70&auto=format" alt="Gün batımında sahilde esneme hareketi yapan kişi" loading="lazy">
+            </div>
+            <h3 class="card-title">Açık havada</h3>
+            <p class="card-text">Koşu, bisiklet ve sahil yogası grupları. Üyeliğine dahil, kayıt üye panelinden iki tık.</p>
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLUB TYPES 2x2 -->
+  <section class="section clubs" id="kulupler" aria-labelledby="clubs-title">
+    <div class="wrap">
+      <header class="section-head center">
+        <h2 id="clubs-title" class="display-2">Dört kulüp tipi, tek üyelik kartı</h2>
+        <a class="btn btn-red" href="#uyelik">Kulüpleri Karşılaştır</a>
+      </header>
+
+      <div class="grid-2">
+        <article class="club">
+          <a class="club-media frame ratio-3x2" href="#uyelik" tabindex="-1" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=1200&q=70&auto=format" alt="" loading="lazy">
+            <span class="club-badge">EEMGYM <b>Kulüp</b></span>
+          </a>
+          <h3 class="club-title">Her gün için: EEMGYM Kulüp</h3>
+          <p class="club-text">Mahallendeki salon. Tam donanımlı ağırlık alanı, kardiyo katı ve günde 12 grup dersi; işe giderken uğra, akşam yemeğine yetiş.</p>
+          <a class="text-link" href="#uyelik">EEMGYM Kulüp'ü incele</a>
+        </article>
+
+        <article class="club">
+          <a class="club-media frame ratio-3x2" href="#uyelik" tabindex="-1" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1530549387789-4c1017266635?w=1200&q=70&auto=format" alt="" loading="lazy">
+            <span class="club-badge">EEMGYM <b>Plus</b></span>
+          </a>
+          <h3 class="club-title">Havuzlu ve saunalı: EEMGYM Plus</h3>
+          <p class="club-text">25 metrelik yarı olimpik havuz, sauna ve buhar odası. Antrenmandan sonra toparlanmak da programın bir parçası.</p>
+          <a class="text-link" href="#uyelik">EEMGYM Plus'ı incele</a>
+        </article>
+
+        <article class="club" id="dersler">
+          <a class="club-media frame ratio-3x2" href="#uyelik" tabindex="-1" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1517130038641-a774d04afb3c?w=1200&q=70&auto=format" alt="" loading="lazy">
+            <span class="club-badge">EEMGYM <b>Stüdyo</b></span>
+          </a>
+          <h3 class="club-title">Ders odaklı: EEMGYM Stüdyo</h3>
+          <p class="club-text">Bisiklet, HIIT, pilates ve boks için ayrı stüdyolar. Işık ve müzik derse göre ayarlanır, yerini üye panelinden ayırtırsın.</p>
+          <a class="text-link" href="#uyelik">EEMGYM Stüdyo'yu incele</a>
+        </article>
+
+        <article class="club">
+          <a class="club-media frame ratio-3x2" href="#uyelik" tabindex="-1" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=1200&q=70&auto=format" alt="" loading="lazy">
+            <span class="club-badge">EEMGYM <b>Demir</b></span>
+          </a>
+          <h3 class="club-title">Sadece kuvvet: EEMGYM Demir</h3>
+          <p class="club-text">Platformlar, kalibre plakalar ve bol squat rack. Gösterişsiz, düşük fiyatlı, tamamen ağırlığa ayrılmış bir salon.</p>
+          <a class="text-link" href="#uyelik">EEMGYM Demir'i incele</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMUNITY (dark) -->
+  <section class="section community" id="topluluk" aria-labelledby="community-title">
+    <div class="community-inner">
+      <div class="community-copy">
+        <h2 id="community-title" class="display-2">Dört duvar sana dar geliyorsa gruba katıl</h2>
+        <p>Hafta içi akşamları ve hafta sonu sabahları, eğitmen eşliğinde şehrin en güzel rotalarında buluşuyoruz. Tüm gruplar üyeliğe dahil.</p>
+        <a class="btn btn-red" href="uye-ol.html">Gruba Katıl</a>
+        <div class="rail-controls">
+          <button class="rail-btn" type="button" data-rail="prev" aria-label="Önceki gruplar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="rail-btn" type="button" data-rail="next" aria-label="Sonraki gruplar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <ul class="rail" tabindex="0" aria-label="Açık hava grupları">
+        <li class="rail-card">
+          <div class="frame ratio-1x1">
+            <img src="https://images.unsplash.com/photo-1541625602330-2277a4c46182?w=800&q=70&auto=format" alt="Sahil yolunda yan yana pedal çeviren iki bisikletçi" loading="lazy">
+          </div>
+          <h3 class="card-title">Pedal Grubu</h3>
+          <p class="card-text">Cumartesi sabahları 40 ile 80 km arası rotalar. Tempoya göre üç grup, kimse geride kalmaz.</p>
+        </li>
+        <li class="rail-card">
+          <div class="frame ratio-1x1">
+            <img src="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=800&q=70&auto=format" alt="Alacakaranlıkta yolda birlikte koşan üç kişinin silueti" loading="lazy">
+          </div>
+          <h3 class="card-title">Akşam Koşucuları</h3>
+          <p class="card-text">Salı ve perşembe 19.30'da sahil boyunca 5 ve 10 km. İlk koşunda tempo arkadaşın hazır.</p>
+        </li>
+        <li class="rail-card">
+          <div class="frame ratio-1x1">
+            <img src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=800&q=70&auto=format" alt="Beton merdivenleri koşarak çıkan sporcunun bacakları" loading="lazy">
+          </div>
+          <h3 class="card-title">Merdiven ve Yokuş</h3>
+          <p class="card-text">Şehrin en dik sokaklarında 45 dakikalık interval. Bacakların pazartesi seni hatırlayacak.</p>
+        </li>
+        <li class="rail-card">
+          <div class="frame ratio-1x1">
+            <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800&q=70&auto=format" alt="Gün doğumunda bağdaş kurup meditasyon yapan kişi" loading="lazy">
+          </div>
+          <h3 class="card-title">Sahil Yogası</h3>
+          <p class="card-text">Pazar sabahı güneşle birlikte bir saatlik akış. Matını getir, gerisini eğitmen halleder.</p>
+        </li>
+        <li class="rail-card">
+          <div class="frame ratio-1x1">
+            <img src="https://images.unsplash.com/photo-1599058917212-d750089bc07e?w=800&q=70&auto=format" alt="Açık çatı terasında savaş halatıyla çalışan sporcu" loading="lazy">
+          </div>
+          <h3 class="card-title">Teras Kondisyon</h3>
+          <p class="card-text">Halat, kettlebell ve vücut ağırlığıyla 30 dakikalık devre. Yaz akşamlarının en kısa yolu.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- MEMBERSHIP -->
+  <section class="section plans" id="uyelik" aria-labelledby="plans-title">
+    <div class="wrap">
+      <header class="section-head center">
+        <h2 id="plans-title" class="display-2">Üyelik paketleri</h2>
+        <p class="lead">12 ay taahhütlü aylık fiyatlar. Kayıt ücreti yok, ilk antrenman programın hediye.</p>
+      </header>
+
+      <div class="plan-grid">
+        <article class="plan">
+          <h3 class="plan-name">Tek Kulüp</h3>
+          <p class="plan-for">Hep aynı salona gidenler için</p>
+          <p class="plan-price"><span class="amount" data-assumed>₺1.290</span><span class="per">/ ay</span></p>
+          <ul class="plan-list">
+            <li>Seçtiğin bir EEMGYM Kulüp veya Demir</li>
+            <li>Sınırsız grup dersi</li>
+            <li>Üye panelinde video antrenmanlar</li>
+          </ul>
+          <a class="btn btn-outline btn-block" href="uye-ol.html?paket=tek-kulup">Tek Kulüp Seç</a>
+        </article>
+
+        <article class="plan plan-featured" aria-describedby="plan-tag">
+          <p class="plan-tag" id="plan-tag">En çok tercih edilen</p>
+          <h3 class="plan-name">Tüm Şehir</h3>
+          <p class="plan-for">Evle iş arasında gidip gelenler için</p>
+          <p class="plan-price"><span class="amount" data-assumed>₺1.790</span><span class="per">/ ay</span></p>
+          <ul class="plan-list">
+            <li>Şehrindeki tüm Kulüp, Stüdyo ve Demir salonları</li>
+            <li>Stüdyo derslerinde öncelikli rezervasyon</li>
+            <li>Açık hava grupları</li>
+            <li>Ayda bir vücut analizi</li>
+          </ul>
+          <a class="btn btn-red btn-block" href="uye-ol.html?paket=tum-sehir">Tüm Şehir Seç</a>
+        </article>
+
+        <article class="plan">
+          <h3 class="plan-name">Plus</h3>
+          <p class="plan-for">Havuz ve sauna isteyenler için</p>
+          <p class="plan-price"><span class="amount" data-assumed>₺2.490</span><span class="per">/ ay</span></p>
+          <ul class="plan-list">
+            <li>Tüm kulüpler, Plus dahil, dört şehirde</li>
+            <li>Havuz, sauna ve buhar odası</li>
+            <li>Ayda iki kişisel antrenör seansı</li>
+            <li>Ayda bir misafir girişi</li>
+          </ul>
+          <a class="btn btn-outline btn-block" href="uye-ol.html?paket=plus">Plus Seç</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section faq" id="sss" aria-labelledby="faq-title">
+    <div class="wrap">
+      <header class="section-head center">
+        <h2 id="faq-title" class="display-2">Sıkça sorulan sorular</h2>
+      </header>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Üyeliğime ara verebilir miyim?</summary>
+          <div class="faq-a">
+            <p>Evet. Aylık ödemeli üyeliklerde yılda <span data-assumed>15 gün</span>, 12 ayı peşin ödeyen üyelerde <span data-assumed>30 gün</span> ücretsiz dondurma hakkın var. Dondurmayı üye panelinden ya da kulüp resepsiyonundan başlatırsın, en az <span data-assumed>7 günlük</span> bloklar halinde kullanılır ve taahhüt süren o kadar uzar.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Ücretsiz günlerim bitince ne olur?</summary>
+          <div class="faq-a">
+            <p>Ücretli dondurmaya geçebilirsin: ayda <span data-assumed>₺250</span> ödeyerek üyeliğini en fazla <span data-assumed>3 ay</span> bekletirsin. Bu sürede aylık paket ücretin alınmaz, döndüğünde fiyatın aynı kalır.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Yanımda bir arkadaşımı getirebilir miyim?</summary>
+          <div class="faq-a">
+            <p>Plus üyeler her ay bir misafiri ücretsiz getirir. Diğer paketlerde günlük misafir girişi <span data-assumed>₺300</span>. Misafirini üye panelinden ekle ya da resepsiyona bildir; girişte kimliğini göstermesi yeterli.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Havuz ve sauna hangi pakete dahil?</summary>
+          <div class="faq-a">
+            <p>Havuz, sauna ve buhar odası yalnızca Plus pakette ve EEMGYM Plus kulüplerinde var. Tek Kulüp veya Tüm Şehir üyesiysen paketini istediğin ay Plus'a yükseltebilirsin; aradaki fark aylık ücretine yansır.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Grup derslerine nasıl yer ayırtırım?</summary>
+          <div class="faq-a">
+            <p>Tüm paketlerde grup dersleri sınırsız. Yerini üye panelinden dersten <span data-assumed>48 saat</span> önce ayırtabilirsin; Tüm Şehir ve Plus üyeleri Stüdyo derslerine <span data-assumed>72 saat</span> önceden girer. Gelemeyeceksen dersten <span data-assumed>2 saat</span> önce iptal et ki yer başkasına geçsin.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Kişisel antrenör seanslarında indirim var mı?</summary>
+          <div class="faq-a">
+            <p>Plus paketinde ayda iki seans zaten dahil. Tüm üyeler ek seans paketlerinde <span data-assumed>%20</span> indirim alır; indirim, paketi üye panelinden veya kulüp resepsiyonundan aldığında otomatik uygulanır.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>Üyeliğimi nasıl iptal ederim?</summary>
+          <div class="faq-a">
+            <p>Paketler 12 ay taahhütlü. Taahhüt bittikten sonra üye panelinden veya kulüp resepsiyonundan <span data-assumed>30 gün</span> önceden bildirerek iptal edebilirsin. Taşınma ya da sağlık raporu gibi durumlarda taahhüt dolmadan cezasız çıkış için kulüp müdürüyle görüş.</p>
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary>İlk antrenmana gelirken yanıma ne almalıyım?</summary>
+          <div class="faq-a">
+            <p>Kimliğin, salon içinde giyeceğin temiz spor ayakkabı, bir havlu ve su şişesi yeterli. Dolaplar üye kartınla kilitlenir, kilit getirmene gerek yok. İlk gelişinde eğitmenle vücut analizini yapıp hediye programını birlikte yazarsınız.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <a class="brand brand-footer" href="#top" aria-label="EEMGYM başa dön">
+        <svg class="brand-mark" viewBox="0 0 22 28" aria-hidden="true"><path d="M7 0h15L15 28H0z" fill="currentColor"/></svg>
+        <span class="brand-word">EEMGYM</span>
+      </a>
+      <p class="footer-mail">Sorular için <a href="mailto:merhaba@eemgym.example">merhaba@eemgym.example</a></p>
+    </div>
+
+    <div class="footer-cols">
+      <nav aria-labelledby="f-kesfet">
+        <h2 id="f-kesfet" class="footer-h">Keşfet</h2>
+        <ul>
+          <li><a href="#uyelik">Fiyatlar</a></li>
+          <li><a href="#kulupler">Kulüp tipleri</a></li>
+          <li><a href="#dersler">Ders takvimi</a></li>
+          <li><a href="#topluluk">Açık hava grupları</a></li>
+          <li><a href="giris.html">Üye paneli</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="f-kurumsal">
+        <h2 id="f-kurumsal" class="footer-h">Kurumsal</h2>
+        <ul>
+          <li><a href="#top">Hakkımızda</a></li>
+          <li><a href="#top">Kariyer</a></li>
+          <li><a href="#top">Eğitmen ol</a></li>
+          <li><a href="#top">Şirket üyelikleri</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="f-kulup">
+        <h2 id="f-kulup" class="footer-h">Kulüpler</h2>
+        <ul>
+          <li><a href="#kulupler">İstanbul, Kadıköy</a></li>
+          <li><a href="#kulupler">İstanbul, Beşiktaş</a></li>
+          <li><a href="#kulupler">Ankara, Çankaya</a></li>
+          <li><a href="#kulupler">İzmir, Alsancak</a></li>
+          <li><a href="#kulupler">Sivas, İstasyon Caddesi</a></li>
+          <li><a href="#kulupler">Tüm kulüpler</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="f-arac">
+        <h2 id="f-arac" class="footer-h">Hesaplama araçları</h2>
+        <ul>
+          <li><a href="#top">Günlük kalori ihtiyacı</a></li>
+          <li><a href="#top">Vücut kitle indeksi</a></li>
+          <li><a href="#top">1 tekrar maksimum</a></li>
+          <li><a href="#top">Su ihtiyacı</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="f-yardim">
+        <h2 id="f-yardim" class="footer-h">Yardım</h2>
+        <ul>
+          <li><a href="#sss">Sık sorulan sorular</a></li>
+          <li><a href="#top">Üyelik dondurma</a></li>
+          <li><a href="giris.html">Üye girişi</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="f-takip">
+        <h2 id="f-takip" class="footer-h">Takip et</h2>
+        <ul>
+          <li><a href="#top">Instagram</a></li>
+          <li><a href="#top">YouTube</a></li>
+          <li><a href="#top">Strava kulübü</a></li>
+        </ul>
+      </nav>
+    </div>
+
+
+    <div class="footer-legal">
+      <p>© 2026 EEMGYM Spor Kulüpleri</p>
+      <ul>
+        <li><a href="kvkk.html">KVKK aydınlatma metni</a></li>
+        <li><a href="kvkk.html#cerezler">Çerez politikası</a></li>
+        <li><a href="uyelik-sozlesmesi.html">Üyelik sözleşmesi</a></li>
+      </ul>
+      <p class="credit">Fotoğraflar: Unsplash</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+</body>
+</html>
