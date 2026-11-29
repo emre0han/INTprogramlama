@@ -11,6 +11,11 @@ Bir spor salonu zinciri için hazırlanmış web sitesi ön yüzü (frontend).
 | `uye-ol.html` | 3 adımlı üyelik: paket, kulüp ve kişisel bilgiler |
 | `kvkk.html` | KVKK aydınlatma metni |
 | `uyelik-sozlesmesi.html` | Üyelik sözleşmesi |
+| `hakkimizda.html` | Hakkımızda: yeni açılan zincir, çalışma ilkeleri, ilk kulüpler |
+| `egitmen-ol.html` | Eğitmen ol: aranan nitelikler ve başvuru formu |
+| `kalori-hesaplama.html` | Günlük kalori ihtiyacı hesaplayıcı (Mifflin-St Jeor) |
+| `vki-hesaplama.html` | Vücut kitle indeksi (VKİ) hesaplayıcı |
+| `uyelik-dondurma.html` | Üyelik dondurma kuralları ve talep formu |
 
 ## Özellikler
 

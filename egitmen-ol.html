@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eğitmen Ol | EEMGYM</title>
+  <meta name="description" content="EEMGYM kulüplerinde kişisel antrenör ya da grup dersi eğitmeni olarak çalışmak için başvur. Ne aradığımızı ve neler sunduğumuzu anlatıyoruz.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="Eğitmen Ol | EEMGYM">
+  <meta property="og:description" content="EEMGYM kulüplerinde kişisel antrenör ya da grup dersi eğitmeni olarak çalışmak için başvur. Ne aradığımızı ve neler sunduğumuzu anlatıyoruz.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=1200&h=630&fit=crop&q=70">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23D6182C'/%3E%3Cpath d='M9 7h14v4h-9v3h8v4h-8v3h9v4H9z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="inner-page" data-page="egitmen">
+<!-- Frontend only: the application form sends nothing; a valid submit just shows the confirmation. -->
+<a class="skip-link" href="#main">İçeriğe geç</a>
+
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="index.html" aria-label="EEMGYM ana sayfa">
+      <svg class="brand-mark" viewBox="0 0 22 28" aria-hidden="true"><path d="M7 0h15L15 28H0z" fill="currentColor"/></svg>
+      <span class="brand-word">EEMGYM</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Ana menü">
+      <ul>
+        <li><a href="index.html#kulupler">Kulüpler</a></li>
+        <li><a href="index.html#uyelik">Üyelik</a></li>
+        <li><a href="index.html#topluluk">Topluluk</a></li>
+        <li><a href="index.html#dersler">Grup Dersleri</a></li>
+        <li><a href="index.html#sss">SSS</a></li>
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <a class="login-link" href="giris.html">Üye Girişi</a>
+      <a class="btn btn-red btn-sm" href="uye-ol.html">Üye Ol</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menüyü aç">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav aria-label="Mobil menü">
+      <ul>
+        <li><a href="index.html#kulupler">Kulüpler</a></li>
+        <li><a href="index.html#uyelik">Üyelik</a></li>
+        <li><a href="index.html#topluluk">Topluluk</a></li>
+        <li><a href="index.html#dersler">Grup Dersleri</a></li>
+        <li><a href="index.html#sss">SSS</a></li>
+      </ul>
+    </nav>
+    <div class="mobile-menu-foot">
+      <a class="btn btn-red btn-block" href="uye-ol.html">Üyeliğini Başlat</a>
+      <a class="btn btn-outline btn-block" href="giris.html">Üye Girişi</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero hero-page" aria-labelledby="trainer-title" data-enter>
+    <img class="hero-img"
+         src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=2000&q=70&auto=format"
+         srcset="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800&q=70&auto=format 800w,
+                 https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=1400&q=70&auto=format 1400w,
+                 https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=2000&q=70&auto=format 2000w"
+         sizes="100vw"
+         alt="Eğitmen, şınav çeken bir sporcunun duruşunu eliyle düzeltiyor" fetchpriority="high">
+    <div class="hero-content">
+      <h1 id="trainer-title" class="hero-title">
+        <span class="line"><span>EEMGYM'de</span></span>
+        <span class="line"><span>eğitmen ol</span></span>
+      </h1>
+      <p class="hero-lead">İlk kulüplerimizi açarken kişisel antrenörler ve grup dersi eğitmenleriyle tanışmak istiyoruz. Formu doldur; başvurunu ekibimiz okur, uygun bir pozisyon olduğunda seni arar.</p>
+      <div class="hero-actions">
+        <a class="btn btn-red btn-lg" href="#basvuru">Başvuru Formuna Git</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="inner-section" aria-label="Başvuru bilgileri ve formu">
+    <div class="wrap form-layout">
+      <div class="form-aside">
+        <h2 class="step-title">Ne arıyoruz</h2>
+        <ul class="plan-list">
+          <li>Spor bilimleri fakültesi (antrenörlük, beden eğitimi ya da rekreasyon) diploması veya federasyon onaylı antrenör belgesi</li>
+          <li>Geçerli bir ilk yardım sertifikası</li>
+          <li>Grup dersi verecekler için branş sertifikası: pilates, yoga, indoor cycling, boks ya da benzeri</li>
+          <li>Salonda veya stüdyoda çalışma deneyimi; yeni mezunların başvurularını da okuyoruz</li>
+          <li>Üyeye program yazıp takibini yapabilmek ve insanlarla rahat iletişim kurmak</li>
+        </ul>
+
+        <h2 class="step-title aside-gap">Neler sunuyoruz</h2>
+        <ul class="plan-list">
+          <li>Açılış ekibinde yer almak: ders takvimini ve salon düzenini birlikte kuruyoruz</li>
+          <li>Haftalık planı önceden belli olan vardiyalar</li>
+          <li>Kişisel antrenörlük seanslarının üye panelinden ayırtıldığı düzenli bir sistem</li>
+          <li>Kulüp içinde düzenli eğitimler ve yeni ekipman tanıtımları</li>
+        </ul>
+
+        <h2 class="step-title aside-gap">Başvurudan sonra</h2>
+        <ol class="next-steps">
+          <li>
+            <h3>Başvurunu okuruz</h3>
+            <p>Bilgilerine ve sertifikalarına kulüp müdürü ile eğitmen ekibi birlikte bakar.</p>
+          </li>
+          <li>
+            <h3>Telefonda tanışırız</h3>
+            <p>Uygun bir pozisyon varsa seni arar, deneyimini ve çalışmak istediğin saatleri konuşuruz.</p>
+          </li>
+          <li>
+            <h3>Kulüpte deneme antrenmanı</h3>
+            <p>Seçtiğin kulüpte bir üyeyle ya da küçük bir grupla deneme antrenmanı yaparsın.</p>
+          </li>
+        </ol>
+      </div>
+
+      <div class="form-panel" id="basvuru">
+        <div id="trainer-form-wrap">
+          <h2 class="step-title">Başvuru formu</h2>
+          <p class="form-panel-lead">Kısa not dışındaki tüm alanlar zorunlu.</p>
+
+          <form id="trainer-form" class="auth-form" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="adsoyad">Ad soyad</label>
+                <input id="adsoyad" name="adsoyad" type="text" autocomplete="name" required maxlength="40" data-filter="name" data-validate="fullname" aria-describedby="adsoyad-err">
+                <p class="field-error" id="adsoyad-err" hidden></p>
+              </div>
+              <div class="field">
+                <label for="tel">Cep telefonu</label>
+                <input id="tel" name="tel" type="tel" inputmode="numeric" autocomplete="tel-national" required data-validate="phone" data-filter="phone"
+                       placeholder="05XX XXX XX XX" aria-describedby="tel-hint tel-err">
+                <p class="field-hint" id="tel-hint">0 ile başlayan 11 hane.</p>
+                <p class="field-error" id="tel-err" hidden></p>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="email">E-posta</label>
+                <input id="email" name="email" type="email" autocomplete="email" autocapitalize="off" spellcheck="false" required aria-describedby="email-err">
+                <p class="field-error" id="email-err" hidden></p>
+              </div>
+              <div class="field">
+                <label for="tercih">Şehir ve kulüp tercihi</label>
+                <select id="tercih" name="tercih" required aria-describedby="tercih-err">
+                  <option value="">Kulüp seç</option>
+                  <option value="farketmez">Fark etmez, her kulüpte çalışabilirim</option>
+                  <optgroup label="İstanbul">
+                    <option value="ist-kadikoy">Kadıköy, EEMGYM Kulüp</option>
+                    <option value="ist-besiktas">Beşiktaş, EEMGYM Plus</option>
+                  </optgroup>
+                  <optgroup label="Ankara">
+                    <option value="ank-cankaya">Çankaya, EEMGYM Plus</option>
+                  </optgroup>
+                  <optgroup label="İzmir">
+                    <option value="izm-alsancak">Alsancak, EEMGYM Kulüp</option>
+                  </optgroup>
+                  <optgroup label="Sivas">
+                    <option value="siv-istasyon">İstasyon Caddesi, EEMGYM Kulüp</option>
+                  </optgroup>
+                </select>
+                <p class="field-error" id="tercih-err" hidden></p>
+              </div>
+            </div>
+
+            <fieldset class="field-set" id="uzmanlik" data-group="checkbox" data-msg-required="En az bir uzmanlık alanı seç." aria-describedby="uzmanlik-hint uzmanlik-err">
+              <legend>Uzmanlık alanların</legend>
+              <p class="field-hint" id="uzmanlik-hint">Birden fazla seçebilirsin.</p>
+              <div class="check-grid">
+                  <label class="check"><input type="checkbox" name="uzmanlik" value="Kişisel antrenörlük"><span>Kişisel antrenörlük</span></label>
+                  <label class="check"><input type="checkbox" name="uzmanlik" value="Kuvvet ve powerlifting"><span>Kuvvet ve powerlifting</span></label>
+                  <label class="check"><input type="checkbox" name="uzmanlik" value="Fonksiyonel antrenman"><span>Fonksiyonel antrenman</span></label>
+                  <label class="check"><input type="checkbox" name="uzmanlik" value="HIIT ve kondisyon"><span>HIIT ve kondisyon</span></label>
+                  <label class="check"><input type="checkbox" name="uzmanlik" value="Indoor cycling"><span>Indoor cycling</span></label>
+                  <label class="check"><input type="checkbox" name="uzmanlik" value="Pilates"><span>Pilates</span></label>
+                  <label class="check"><input type="checkbox" name="uzmanlik" value="Yoga"><span>Yoga</span></label>
+                  <label class="check"><input type="checkbox" name="uzmanlik" value="Boks ve kickboks"><span>Boks ve kickboks</span></label>
+                  <label class="check"><input type="checkbox" name="uzmanlik" value="Yüzme"><span>Yüzme</span></label>
+                  <label class="check"><input type="checkbox" name="uzmanlik" value="Koşu ve açık hava grupları"><span>Koşu ve açık hava grupları</span></label>
+              </div>
+              <p class="field-error" id="uzmanlik-err" hidden></p>
+            </fieldset>
+
+            <div class="field field-narrow">
+              <label for="deneyim">Deneyim</label>
+              <div class="unit-wrap">
+                <input id="deneyim" name="deneyim" type="text" inputmode="numeric" maxlength="2" required data-validate="range"
+                       data-min="0" data-max="50" data-int data-acc="Kaç yıllık deneyimin olduğunu" data-example="4" data-unit="yıl" aria-describedby="deneyim-hint deneyim-err">
+                <span class="unit" aria-hidden="true">yıl</span>
+              </div>
+              <p class="field-hint" id="deneyim-hint">Yeni mezunsan 0 yaz.</p>
+              <p class="field-error" id="deneyim-err" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="sertifika">Sertifikalar ve diploma</label>
+              <textarea id="sertifika" name="sertifika" rows="4" required maxlength="800" data-msg-required="Sertifikalarını ya da diplomanı yaz." aria-describedby="sertifika-hint sertifika-err"></textarea>
+              <p class="field-hint" id="sertifika-hint">Belgenin adı ve veren kurum, her satıra bir belge.</p>
+              <p class="field-error" id="sertifika-err" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="not">Kısa not (isteğe bağlı)</label>
+              <textarea id="not" name="not" rows="4" maxlength="500" data-counter="not-count" aria-describedby="not-hint"></textarea>
+              <div class="field-hint-row">
+                <p class="field-hint" id="not-hint">Çalışmak istediğin saatler ya da eklemek istediğin bir şey.</p>
+                <p class="char-count" id="not-count" aria-hidden="true">0 / 500</p>
+              </div>
+            </div>
+
+            <div class="consents">
+              <div class="field">
+                <label class="check">
+                  <input type="checkbox" id="kvkk" name="kvkk" required data-msg-required="Başvurunu gönderebilmek için KVKK aydınlatma metnini onayla." aria-describedby="kvkk-err">
+                  <span><a href="kvkk.html" target="_blank" rel="noopener">KVKK aydınlatma metnini</a> okudum; başvurumun değerlendirilmesi için bilgilerimin işlenmesini onaylıyorum.</span>
+                </label>
+                <p class="field-error" id="kvkk-err" hidden></p>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-red btn-lg btn-block">Başvuruyu Gönder</button>
+            </div>
+          </form>
+        </div>
+
+        <section class="form-done" id="trainer-done" aria-labelledby="trainer-done-title" hidden>
+          <div class="success-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          <h2 class="step-title" id="trainer-done-title" tabindex="-1">Başvurun alındı</h2>
+          <p id="trainer-done-text"></p>
+          <dl class="result-rows" id="trainer-done-rows"></dl>
+          <div class="form-done-actions">
+            <a class="btn btn-outline" href="index.html">Ana Sayfaya Dön</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <a class="brand brand-footer" href="#top" aria-label="EEMGYM başa dön">
+        <svg class="brand-mark" viewBox="0 0 22 28" aria-hidden="true"><path d="M7 0h15L15 28H0z" fill="currentColor"/></svg>
+        <span class="brand-word">EEMGYM</span>
+      </a>
+      <p class="footer-mail">Sorular için <a href="mailto:merhaba@eemgym.example">merhaba@eemgym.example</a></p>
+    </div>
+
+    <div class="footer-cols">
+      <nav aria-labelledby="f-kesfet">
+        <h2 id="f-kesfet" class="footer-h">Keşfet</h2>
+        <ul>
+          <li><a href="index.html#uyelik">Fiyatlar</a></li>
+          <li><a href="index.html#kulupler">Kulüp tipleri</a></li>
+          <li><a href="index.html#topluluk">Açık hava grupları</a></li>
+          <li><a href="giris.html">Üye paneli</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="f-kurumsal">
+        <h2 id="f-kurumsal" class="footer-h">Kurumsal</h2>
+        <ul>
+          <li><a href="hakkimizda.html">Hakkımızda</a></li>
+          <li><a href="egitmen-ol.html" aria-current="page">Eğitmen ol</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="f-kulup">
+        <h2 id="f-kulup" class="footer-h">Kulüpler</h2>
+        <ul>
+          <li><a href="index.html#kulupler">İstanbul, Kadıköy</a></li>
+          <li><a href="index.html#kulupler">İstanbul, Beşiktaş</a></li>
+          <li><a href="index.html#kulupler">Ankara, Çankaya</a></li>
+          <li><a href="index.html#kulupler">İzmir, Alsancak</a></li>
+          <li><a href="index.html#kulupler">Sivas, İstasyon Caddesi</a></li>
+          <li><a href="index.html#kulupler">Tüm kulüpler</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="f-arac">
+        <h2 id="f-arac" class="footer-h">Hesaplama araçları</h2>
+        <ul>
+          <li><a href="kalori-hesaplama.html">Günlük kalori ihtiyacı</a></li>
+          <li><a href="vki-hesaplama.html">Vücut kitle indeksi</a></li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="f-yardim">
+        <h2 id="f-yardim" class="footer-h">Yardım</h2>
+        <ul>
+          <li><a href="index.html#sss">Sık sorulan sorular</a></li>
+          <li><a href="uyelik-dondurma.html">Üyelik dondurma</a></li>
+          <li><a href="giris.html">Üye girişi</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="footer-legal">
+      <p>© 2026 EEMGYM Spor Kulüpleri</p>
+      <ul>
+        <li><a href="kvkk.html">KVKK aydınlatma metni</a></li>
+        <li><a href="kvkk.html#cerezler">Çerez politikası</a></li>
+        <li><a href="uyelik-sozlesmesi.html">Üyelik sözleşmesi</a></li>
+      </ul>
+      <p class="credit">Fotoğraflar: Unsplash</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/tools.js" defer></script>
+</body>
+</html>
