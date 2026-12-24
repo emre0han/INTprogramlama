@@ -8,6 +8,8 @@ Test sonuçları ve düzeltilen hatalar: [Test Sonuçları](docs/test-sonuclari.
 
 Tablolar, ilişkiler ve ER diyagramı: [Veritabanı Tasarımı](docs/veritabani.md)
 
+Yönetim paneli adresleri ve durum kodları: [Admin API](docs/admin-api.md)
+
 ## Çalıştırma
 
 Gereksinim: **Node.js 22.13 veya üstü** (SQLite için Node'un yerleşik `node:sqlite` modülü kullanılır; ayrıca veritabanı kurmak gerekmez).
