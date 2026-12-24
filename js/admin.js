@@ -185,11 +185,12 @@
         [s.byStatus.iptal, 'İptal'], [s.last30, 'Son 30 günde kayıt'],
         [s.pendingFreezes, 'Onay bekleyen dondurma'], [s.newApplications, 'Yeni eğitmen başvurusu'],
         [s.pendingCancellations, 'İptal bildirimi'],
+        [s.pendingOrders, 'Ödeme bekleyen seans paketi'],
         [s.monthlyRevenueText, 'Aylık gelir (aktif)', true]
       ].forEach(function (t) {
         tiles.appendChild(h('div', { className: 'tile' + (t[2] ? ' tile-accent' : '') }, h('p', { className: 'tile-v' }, t[0]), h('p', { className: 'tile-l' }, t[1])));
       });
-      setNavCount(s.pendingFreezes + s.newApplications);
+      setNavCount(s.pendingFreezes + s.newApplications + s.pendingOrders);
       var tb = document.getElementById('stat-plans');
       tb.innerHTML = '';
       s.plans.forEach(function (p) {
@@ -222,9 +223,9 @@
   document.getElementById('fr-status').addEventListener('change', loadFreezes);
   document.getElementById('app-status').addEventListener('change', loadApplications);
 
-  function renderRequests() { loadFreezes(); loadApplications(); refreshNavCount(); }
+  function renderRequests() { loadFreezes(); loadOrders(); loadApplications(); refreshNavCount(); }
   function refreshNavCount() {
-    api('GET', '/stats').then(function (r) { if (r.ok) setNavCount(r.data.pendingFreezes + r.data.newApplications); });
+    api('GET', '/stats').then(function (r) { if (r.ok) setNavCount(r.data.pendingFreezes + r.data.newApplications + r.data.pendingOrders); });
   }
 
   function loadFreezes() {
@@ -271,6 +272,40 @@
       if (!r.ok) return handleError(r);
       toast(action === 'approve' ? 'Dondurma onaylandı.' : 'Talep reddedildi.');
       loadFreezes();
+      refreshNavCount();
+    });
+  }
+
+  var ORDER_LABEL = { beklemede: 'Ödeme bekliyor', odendi: 'Ödendi', iptal: 'İptal' };
+  var ORDER_BADGE = { beklemede: 'fr-beklemede', odendi: 'fr-onaylandi', iptal: 'fr-iptal' };
+  function loadOrders() {
+    api('GET', '/trainer-orders').then(function (r) {
+      if (!r.ok) return handleError(r);
+      var tb = document.getElementById('order-rows');
+      tb.innerHTML = '';
+      if (!r.data.orders.length) tb.appendChild(h('tr', null, h('td', { colSpan: 6, className: 'empty' }, 'Henüz seans paketi talebi yok.')));
+      r.data.orders.forEach(function (o) {
+        var actions = h('div', { className: 'actions' });
+        if (o.status === 'beklemede') {
+          actions.appendChild(h('button', { type: 'button', className: 'adm-btn adm-btn-sm', onclick: function () { decideOrder(o, 'odendi', this); } }, 'Ödendi'));
+          actions.appendChild(h('button', { type: 'button', className: 'adm-btn adm-btn-ghost adm-btn-sm', onclick: function () { decideOrder(o, 'iptal', this); } }, 'İptal et'));
+        }
+        tb.appendChild(h('tr', null,
+          h('td', null, h('button', { type: 'button', className: 'link-btn-adm', onclick: function () { openMember(o.member.id); } }, o.member.name), h('small', { className: 'muted block' }, fmtPhone(o.member.tel))),
+          h('td', { className: 'nowrap' }, fmtDate(o.createdAt)), h('td', null, o.sessions + ' seans'),
+          h('td', { className: 'num' }, '₺' + o.price.toLocaleString('tr-TR')),
+          h('td', null, h('span', { className: 'badge badge-' + ORDER_BADGE[o.status] }, ORDER_LABEL[o.status])), h('td', null, actions)));
+      });
+    });
+  }
+  function decideOrder(o, status, btn) {
+    if (!window.confirm(o.member.name + ', ' + o.sessions + ' seans: ' + (status === 'odendi' ? 'ödeme alındı mı?' : 'talep iptal edilsin mi?'))) return;
+    busy(btn, true);
+    api('PUT', '/trainer-orders/' + o.id, { status: status }).then(function (r) {
+      busy(btn, false);
+      if (!r.ok) return handleError(r);
+      toast(status === 'odendi' ? 'Ödeme işlendi, seanslar açıldı.' : 'Talep iptal edildi.');
+      loadOrders();
       refreshNavCount();
     });
   }

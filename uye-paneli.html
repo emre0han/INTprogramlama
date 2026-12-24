@@ -50,6 +50,12 @@
               <div><dt>Taahhüt bitişi</dt><dd id="p-end"></dd></div>
             </dl>
             <p class="panel-note" id="p-rule"></p>
+            <details class="panel-more" id="up-box" hidden>
+              <summary>Paketimi yükselt</summary>
+              <ul class="cl-list" id="up-list"></ul>
+              <p class="panel-note">Yeni paketin hemen geçerli olur; aradaki fark aylık ücretine yansır.</p>
+            </details>
+            <p class="form-status" id="up-status" role="status" aria-live="polite"></p>
           </div>
         </section>
 
@@ -94,6 +100,17 @@
             <ul class="cl-list" id="cl-all"></ul>
             <button type="button" class="btn btn-outline btn-sm" id="cl-more" hidden>Daha fazla göster</button>
             <p class="panel-note">Rezervasyon dersten 48 saat önce açılır; Tüm Şehir ve Plus üyelerine Stüdyo derslerinde 72 saat önce. En geç 2 saat kala iptal edebilirsin. <span id="cl-pt" hidden>Antrenör seansı hakkın ayda 2.</span></p>
+          </div>
+        </section>
+
+        <section class="panel-card panel-wide" id="antrenor" aria-labelledby="t-h">
+          <div class="panel-card-inner">
+            <h2 class="panel-h" id="t-h">Ek antrenör seansı <span class="panel-count" id="t-balance"></span></h2>
+            <p id="t-pending" hidden></p>
+            <p class="panel-cta" id="t-pending-cta" hidden><button type="button" class="btn btn-outline btn-sm" id="t-cancel">Talebi iptal et</button></p>
+            <ul class="cl-list" id="t-packs"></ul>
+            <p class="form-status" id="t-status" role="status" aria-live="polite"></p>
+            <p class="panel-note" id="t-note"></p>
           </div>
         </section>
 

@@ -62,19 +62,20 @@
       classes = r.data.classes;
       $('cl-pt').hidden = !r.data.rules.trainerPerMonth;
       var kind = $('cl-kind');
-      if (kind.options.length === 1) {
-        var seen = {};
-        classes.forEach(function (c) { if (!seen[c.kind]) { seen[c.kind] = true; option(kind, c.kind, c.kindLabel); } });
-      }
+      var has = {};
+      Array.prototype.forEach.call(kind.options, function (o) { has[o.value] = true; });
+      classes.forEach(function (c) { if (!has[c.kind]) { has[c.kind] = true; option(kind, c.kind, c.kindLabel); } });
       renderClasses();
     });
   }
+
+  function refreshClasses() { loadClasses(); loadOrders(); } // ek seans sayısı da değişebilir
 
   function cancelButton(c) {
     if (!c.canCancel) return 'İptal süresi geçti';
     return button('İptal et', 'link-btn', function (b) {
       if (!window.confirm(c.title + ' rezervasyonun iptal edilsin mi?')) return;
-      send(b, 'cl-status', '/reservations/' + c.reservationId, undefined, 'DELETE', 'Rezervasyonun iptal edildi.', loadClasses);
+      send(b, 'cl-status', '/reservations/' + c.reservationId, undefined, 'DELETE', 'Rezervasyonun iptal edildi.', refreshClasses);
     });
   }
 
@@ -95,7 +96,7 @@
       else if (!c.left) action = 'Dolu';
       else if (c.opensAt) action = 'Açılış: ' + fmtTime(c.opensAt);
       else action = button('Yer ayırt', 'btn btn-red btn-sm', function (b) {
-        send(b, 'cl-status', '/reservations', { classId: c.id }, 'POST', c.title + ' dersinde yerin ayrıldı.', loadClasses);
+        send(b, 'cl-status', '/reservations', { classId: c.id }, 'POST', c.title + ' dersinde yerin ayrıldı.', refreshClasses);
       });
       var meta = fmtTime(c.startsAt) + ' · ' + c.duration + ' dk · ' + c.club + (c.trainer ? ' · ' + c.trainer : '') + ' · ' + c.left + ' yer kaldı';
       $('cl-all').appendChild(row(c.title, meta, action));
@@ -105,6 +106,66 @@
 
   ['cl-club', 'cl-kind'].forEach(function (id) { $(id).addEventListener('change', function () { shown = PAGE; renderClasses(); }); });
   $('cl-more').addEventListener('click', function () { shown += PAGE; renderClasses(); });
+
+  /* ---------- Ek antrenör seansı ---------- */
+
+  function tl(n) { return '₺' + n.toLocaleString('tr-TR'); }
+
+  function loadOrders() {
+    return E.api('/trainer-orders').then(function (r) {
+      if (!r.ok) { $('t-status').textContent = r.data.error || 'Seans paketleri yüklenemedi.'; return; }
+      var d = r.data;
+      $('t-balance').textContent = 'kalan ' + d.balance + ' seans';
+      $('t-note').textContent = 'Fiyatlara %' + d.discount + ' üye indirimi dahildir. Ücreti resepsiyonda ödersin; ödemen işlenince seansların açılır ve ders takviminden yer ayırtırsın.';
+      $('t-pending').hidden = $('t-pending-cta').hidden = !d.pending;
+      $('t-packs').hidden = !!d.pending;
+      if (d.pending) {
+        $('t-pending').textContent = d.pending.sessions + ' seanslık paketin ödeme bekliyor: ' + tl(d.pending.price) + '.';
+        $('t-cancel').setAttribute('data-id', d.pending.id);
+      }
+      $('t-packs').innerHTML = '';
+      d.packs.forEach(function (p) {
+        $('t-packs').appendChild(row(p.sessions + ' seans', tl(p.price) + ' (indirimsiz ' + tl(p.listPrice) + ')', button('Paketi iste', 'btn btn-red btn-sm', function (b) {
+          if (!window.confirm(p.sessions + ' seanslık paket için ' + tl(p.price) + ' resepsiyonda ödenecek. Onaylıyor musun?')) return;
+          send(b, 't-status', '/trainer-orders', { sessions: p.sessions }, 'POST', 'Talebin alındı.', loadOrders);
+        })));
+      });
+    });
+  }
+  $('t-cancel').addEventListener('click', function () {
+    send(this, 't-status', '/trainer-orders/' + this.getAttribute('data-id'), undefined, 'DELETE', 'Talebin iptal edildi.', loadOrders);
+  });
+
+  /* ---------- Paket yükseltme ---------- */
+
+  function renderUpgrades() {
+    $('up-box').hidden = !member.upgrades.length || member.status !== 'aktif';
+    $('up-list').innerHTML = '';
+    member.upgrades.forEach(function (p) {
+      $('up-list').appendChild(row(p.name + ' · ' + tl(p.price) + ' / ay', p.tagline + ' · ayda ' + tl(p.diff) + ' fark', button('Yükselt', 'btn btn-red btn-sm', function (b) {
+        if (!window.confirm(p.name + ' paketine geçilsin mi? Aylık ücretin ' + tl(p.price) + ' olacak.')) return;
+        send(b, 'up-status', '/me/plan', { paket: p.id }, 'PUT', p.name + ' paketine geçtin.', function (r) {
+          if (!r.ok) return;
+          member = r.data.member;
+          fillClubs();
+          renderUpgrades();
+          E.loadMe();
+          loadClasses();
+          loadGuests();
+        });
+      })));
+    });
+  }
+
+  function fillClubs() {
+    $('cl-club').innerHTML = $('g-club').innerHTML = '';
+    option($('cl-club'), '', 'Tüm kulüplerim');
+    member.access.forEach(function (a) {
+      option($('cl-club'), a.id, a.city + ', ' + a.district);
+      option($('g-club'), a.id, a.city + ', ' + a.district);
+    });
+    $('cl-club').value = $('g-club').value = member.club.id;
+  }
 
   /* ---------- Misafir ---------- */
 
@@ -197,12 +258,9 @@
   E.ready.then(function (m) {
     if (!m) return;
     member = m;
-    option($('cl-club'), '', 'Tüm kulüplerim');
-    m.access.forEach(function (a) {
-      option($('cl-club'), a.id, a.city + ', ' + a.district);
-      option($('g-club'), a.id, a.city + ', ' + a.district);
-    });
-    $('cl-club').value = $('g-club').value = m.club.id;
+    fillClubs();
+    renderUpgrades();
+    loadOrders();
     fillProfile(m);
     renderCancel();
     loadClasses();
