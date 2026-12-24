@@ -147,6 +147,53 @@ test('üyelik iptali: taahhüt bitince ya da 30 gün sonra uygulanır, geri alı
   assert.equal(db.prepare('SELECT cancel_requested_at AS c FROM members WHERE id = ?').get(m.id).c, null);
 });
 
+test('paket yükseltme: yalnızca üst pakete, hemen geçerli', async () => {
+  const m = await join('tek-kulup', 'ist-kadikoy');
+  const up = paket => req('/me/plan', { cookie: m.cookie, method: 'PUT', body: { paket } });
+  assert.equal((await req('/me/plan', { method: 'PUT', body: { paket: 'plus' } })).status, 401);
+  assert.deepEqual((await req('/me', { cookie: m.cookie })).data.member.upgrades.map(p => p.id), ['tum-sehir', 'plus']);
+  assert.equal((await up('yok')).status, 404);
+  assert.equal((await up('tek-kulup')).status, 409);
+  const r = await up('plus');
+  assert.equal(r.status, 200);
+  assert.equal(r.data.member.plan.id, 'plus');
+  assert.equal(r.data.member.access.length, 15);
+  assert.equal((await up('tum-sehir')).status, 409); // alt pakete inilmez
+});
+
+test('ek antrenör seansı: %20 indirim, ödeme sonrası açılır, iptalde geri gelir', async () => {
+  const get = async m => (await req('/trainer-orders', { cookie: m.cookie })).data;
+  const order = (m, sessions) => req('/trainer-orders', { cookie: m.cookie, body: { sessions } });
+  const pay = (id, status = 'odendi') => req('/admin/trainer-orders/' + id, { cookie: admin, method: 'PUT', body: { status } });
+  for (const p of (await get(sehir)).packs) assert.equal(p.price, p.listPrice * 0.8);
+  assert.equal((await order(sehir, 7)).status, 400);
+  const first = await order(sehir, 5);
+  assert.equal(first.status, 201);
+  assert.equal((await order(sehir, 5)).status, 409);
+  assert.equal((await req('/trainer-orders/' + first.data.id, { cookie: plus.cookie, method: 'DELETE' })).status, 404);
+  assert.equal((await req('/trainer-orders/' + first.data.id, { cookie: sehir.cookie, method: 'DELETE' })).status, 200);
+  assert.equal((await pay(first.data.id)).status, 409); // iptal edilmiş talep ödenemez
+
+  const second = (await order(sehir, 5)).data.id;
+  assert.equal((await book(sehir, addClass(5, { kind: 'antrenor' }))).status, 403); // ödeme yapılmadı
+  assert.equal((await req('/admin/trainer-orders/' + second, { cookie: sehir.cookie, method: 'PUT', body: { status: 'odendi' } })).status, 401);
+  assert.equal((await pay(second)).status, 200);
+  const r = await book(sehir, addClass(5, { kind: 'antrenor' }));
+  assert.equal(r.status, 201);
+  assert.equal((await get(sehir)).balance, 4);
+  assert.equal((await req('/admin/clubs/ist-kadikoy', { cookie: admin, method: 'DELETE' })).status, 409);
+  await req('/reservations/' + r.data.id, { cookie: sehir.cookie, method: 'DELETE' });
+  assert.equal((await get(sehir)).balance, 5);
+
+  // Plus: aylık 2 hak bitince ek seans kullanılır
+  const p = await join('plus', 'ist-kadikoy');
+  await pay((await order(p, 5)).data.id);
+  for (const kalan of [5, 5, 4]) {
+    assert.equal((await book(p, addClass(3, { kind: 'antrenor' }))).status, 201);
+    assert.equal((await get(p)).balance, kalan);
+  }
+});
+
 test('admin ders ekler, tekrarlar, düzenler, siler; dersi olan kulüp silinemez', async () => {
   const A = (path, opts = {}) => req('/admin' + path, { ...opts, cookie: admin });
   const v = { kind: 'grup', title: 'Yoga', trainer: 'Deniz', club_id: 'izm-alsancak', starts_at: trTime(Date.now() + 24 * HOUR), duration: '50', capacity: '2', weeks: '3' };

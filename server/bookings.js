@@ -14,8 +14,12 @@ const RULES = {
   guestFeeKurus: 30000,     // ₺300
   guestDaysAhead: 30,
   guestMaxOpen: 5,
-  noticeDays: 30            // üyelik iptali 30 gün önceden bildirilir
+  noticeDays: 30,           // üyelik iptali 30 gün önceden bildirilir
+  trainerDiscount: 20       // ek seans paketlerinde üye indirimi (%)
 };
+/* Ek antrenör seansı paketleri; liste fiyatı kuruş, örnek amaçlıdır. */
+const TRAINER_PACKS = [{ sessions: 5, list: 400000 }, { sessions: 10, list: 750000 }];
+const packPrice = p => Math.round(p.list * (100 - RULES.trainerDiscount) / 100);
 const COMMITMENT_MONTHS = 12;
 const KIND_LABEL = { grup: 'Grup dersi', acikhava: 'Açık hava grubu', antrenor: 'Kişisel antrenör' };
 
@@ -34,6 +38,22 @@ function membershipDates(db, m) {
   end.setDate(end.getDate() + frozen);
   const notice = addDays(m.cancel_requested_at ? new Date(m.cancel_requested_at) : new Date(), RULES.noticeDays);
   return { commitmentEnd: end, cancelDate: isoOf(end > notice ? end : notice) };
+}
+
+/* Üyenin geçebileceği üst paketler: daha pahalı, ana kulübünü kapsayan paketler. */
+function upgradeOptions(db, memberId) {
+  return db.prepare(`
+    SELECT p.id, p.name, p.price, p.price - cur.price AS diff, p.tagline
+    FROM members m JOIN plans cur ON cur.id = m.plan_id JOIN clubs k ON k.id = m.club_id JOIN plans p ON p.price > cur.price
+    WHERE m.id = ? AND EXISTS (SELECT 1 FROM json_each(p.types) WHERE value = k.type) ORDER BY p.price`).all(memberId)
+    .map(p => ({ id: p.id, name: p.name, price: p.price / 100, diff: p.diff / 100, tagline: p.tagline }));
+}
+
+/* Kullanılabilir ek seans: ödenen paketler eksi ek seansla ayrılan yerler. İptal edilen yer kendiliğinden geri gelir. */
+function extraSessions(db, memberId) {
+  return db.prepare(`
+    SELECT (SELECT COALESCE(SUM(sessions), 0) FROM trainer_orders WHERE member_id = ? AND status = 'odendi')
+         - (SELECT COUNT(*) FROM reservations WHERE member_id = ? AND extra = 1) AS n`).get(memberId, memberId).n;
 }
 
 function dropReservations(db, memberId) {
@@ -65,8 +85,8 @@ function registerMemberFeatures(router, { db, requireAuth, rateLimiter, tooMany,
   }
 
   /* Üye bu dersi neden göremez? Boşsa görebilir. */
-  function accessError(c, access, clubIds) {
-    if (c.kind === 'antrenor' && access !== 'all') return 'Antrenör seansları Plus pakete dahildir.';
+  function accessError(c, access, clubIds, extra) {
+    if (c.kind === 'antrenor' && access !== 'all' && extra < 1) return 'Antrenör seansları Plus pakete dahildir; diğer paketlerde ek seans paketi alabilirsin.';
     if (c.kind === 'acikhava' && access === 'home') return 'Açık hava grupları Tüm Şehir ve Plus paketlerine dahildir.';
     if (!clubIds.has(c.club_id)) return 'Bu kulüp paketine dahil değil.';
     return null;
@@ -79,7 +99,7 @@ function registerMemberFeatures(router, { db, requireAuth, rateLimiter, tooMany,
   function trainerUsed(memberId, month) {
     return db.prepare(`
       SELECT COUNT(*) AS n FROM reservations r JOIN classes c ON c.id = r.class_id
-      WHERE r.member_id = ? AND c.kind = 'antrenor' AND substr(c.starts_at, 1, 7) = ?`).get(memberId, month).n;
+      WHERE r.member_id = ? AND r.extra = 0 AND c.kind = 'antrenor' AND substr(c.starts_at, 1, 7) = ?`).get(memberId, month).n;
   }
   const CLASS_SQL = `
     SELECT c.*, k.district, k.type AS club_type, ci.label AS city,
@@ -92,12 +112,13 @@ function registerMemberFeatures(router, { db, requireAuth, rateLimiter, tooMany,
     const me = memberView(db, req.memberId);
     const access = planAccess(req.memberId);
     const clubIds = new Set(me.access.map(a => a.id));
+    const extra = extraSessions(db, req.memberId);
     const now = Date.now();
     const rows = db.prepare(CLASS_SQL + ' WHERE c.starts_at > ? AND c.starts_at < ? ORDER BY c.starts_at, c.id')
       .all(req.memberId, trTime(now), trTime(now + RULES.listDays * 24 * HOUR));
     res.json({
       rules: { cancelHours: RULES.cancelHours, trainerPerMonth: access === 'all' ? RULES.trainerPerMonth : 0 },
-      classes: rows.filter(c => c.my_id || !accessError(c, access, clubIds)).map(c => {
+      classes: rows.filter(c => c.my_id || !accessError(c, access, clubIds, extra)).map(c => {
         const open = opensAt(c, access);
         return {
           id: c.id, kind: c.kind, kindLabel: KIND_LABEL[c.kind], title: c.title, trainer: c.trainer,
@@ -116,7 +137,8 @@ function registerMemberFeatures(router, { db, requireAuth, rateLimiter, tooMany,
     if (!c) return res.status(404).json({ error: 'Ders bulunamadı.' });
     const access = planAccess(req.memberId);
     const me = memberView(db, req.memberId);
-    const denied = accessError(c, access, new Set(me.access.map(a => a.id)));
+    const extra = extraSessions(db, req.memberId);
+    const denied = accessError(c, access, new Set(me.access.map(a => a.id)), extra);
     if (denied) return res.status(403).json({ error: denied });
 
     const conflict = msg => res.status(409).json({ error: msg });
@@ -130,12 +152,14 @@ function registerMemberFeatures(router, { db, requireAuth, rateLimiter, tooMany,
     const frozen = db.prepare("SELECT start, days FROM freeze_requests WHERE member_id = ? AND status = 'onaylandi' AND phase <> 'bitti'").all(req.memberId)
       .some(f => day >= f.start && day < isoOf(addDays(parseIso(f.start), f.days)));
     if (frozen) return conflict('Ders, onaylı dondurma dönemine denk geliyor.');
-    if (c.kind === 'antrenor' && trainerUsed(req.memberId, c.starts_at.slice(0, 7)) >= RULES.trainerPerMonth) {
-      return conflict('Bu ay için ' + RULES.trainerPerMonth + ' antrenör seansı hakkını kullandın.');
+    /* Önce Plus paketin aylık hakkı, o bitince satın alınan ek seans kullanılır. */
+    const useExtra = c.kind === 'antrenor' && (access !== 'all' || trainerUsed(req.memberId, c.starts_at.slice(0, 7)) >= RULES.trainerPerMonth);
+    if (useExtra && extra < 1) {
+      return conflict('Bu ay için ' + RULES.trainerPerMonth + ' antrenör seansı hakkını kullandın. Ek seans paketi alabilirsin.');
     }
     if (c.reserved >= c.capacity) return conflict('Bu ders doldu.');
 
-    const info = db.prepare('INSERT INTO reservations (class_id, member_id, created_at) VALUES (?, ?, ?)').run(c.id, req.memberId, new Date().toISOString());
+    const info = db.prepare('INSERT INTO reservations (class_id, member_id, created_at, extra) VALUES (?, ?, ?, ?)').run(c.id, req.memberId, new Date().toISOString(), useExtra ? 1 : 0);
     res.status(201).json({ id: Number(info.lastInsertRowid) });
   });
 
@@ -224,6 +248,51 @@ function registerMemberFeatures(router, { db, requireAuth, rateLimiter, tooMany,
 
     db.prepare('UPDATE members SET email = ?, tel = ?, kampanya = ? WHERE id = ?').run(email, tel, body.kampanya === true ? 1 : 0, req.memberId);
     res.json({ member: memberView(db, req.memberId) });
+  });
+
+  /* ---------- Paket yükseltme ---------- */
+
+  router.put('/me/plan', requireAuth, (req, res) => {
+    if (limited(res, req.memberId)) return;
+    if (memberView(db, req.memberId).status !== 'aktif') return res.status(409).json({ error: 'Üyeliğin şu an aktif değil; paketini yükseltemezsin.' });
+    const plan = db.prepare('SELECT id FROM plans WHERE id = ?').get(str(req.body && req.body.paket));
+    if (!plan) return res.status(404).json({ error: 'Paket bulunamadı.' });
+    if (!upgradeOptions(db, req.memberId).some(p => p.id === plan.id)) return res.status(409).json({ error: 'Yalnızca bir üst pakete geçebilirsin.' });
+    db.prepare('UPDATE members SET plan_id = ? WHERE id = ?').run(plan.id, req.memberId);
+    res.json({ member: memberView(db, req.memberId) });
+  });
+
+  /* ---------- Ek antrenör seansı ---------- */
+
+  /* Üye paketi panelden ister, ücreti resepsiyonda öder; admin ödemeyi işaretleyince seanslar açılır. */
+  router.get('/trainer-orders', requireAuth, (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const pending = db.prepare("SELECT id, sessions, price FROM trainer_orders WHERE member_id = ? AND status = 'beklemede'").get(req.memberId);
+    res.json({
+      discount: RULES.trainerDiscount, balance: extraSessions(db, req.memberId),
+      packs: TRAINER_PACKS.map(p => ({ sessions: p.sessions, listPrice: p.list / 100, price: packPrice(p) / 100 })),
+      pending: pending ? { id: pending.id, sessions: pending.sessions, price: pending.price / 100 } : null
+    });
+  });
+
+  router.post('/trainer-orders', requireAuth, (req, res) => {
+    if (limited(res, req.memberId)) return;
+    const pack = TRAINER_PACKS.find(p => p.sessions === Number(req.body && req.body.sessions));
+    if (!pack) return res.status(400).json({ error: 'Geçerli bir seans paketi seç.' });
+    if (memberView(db, req.memberId).status !== 'aktif') return res.status(409).json({ error: 'Üyeliğin şu an aktif değil; ek seans alamazsın.' });
+    if (db.prepare("SELECT 1 FROM trainer_orders WHERE member_id = ? AND status = 'beklemede'").get(req.memberId)) {
+      return res.status(409).json({ error: 'Ödeme bekleyen bir seans paketin zaten var.' });
+    }
+    const info = db.prepare('INSERT INTO trainer_orders (member_id, sessions, price, created_at) VALUES (?, ?, ?, ?)')
+      .run(req.memberId, pack.sessions, packPrice(pack), new Date().toISOString());
+    res.status(201).json({ id: Number(info.lastInsertRowid), price: packPrice(pack) / 100 });
+  });
+
+  router.delete('/trainer-orders/:id', requireAuth, (req, res) => {
+    const r = db.prepare("UPDATE trainer_orders SET status = 'iptal', decided_at = ? WHERE id = ? AND member_id = ? AND status = 'beklemede'")
+      .run(new Date().toISOString(), Number(req.params.id), req.memberId);
+    if (!r.changes) return res.status(404).json({ error: 'Ödeme bekleyen seans paketi bulunamadı.' });
+    res.json({ ok: true });
   });
 
   /* ---------- Üyelik iptali ---------- */
@@ -319,6 +388,23 @@ function registerAdminBookings(router, { db }) {
     res.json({ ok: true });
   });
 
+  router.get('/trainer-orders', (req, res) => {
+    const rows = db.prepare(`
+      SELECT o.*, m.ad, m.soyad, m.tel FROM trainer_orders o JOIN members m ON m.id = o.member_id
+      ORDER BY (o.status = 'beklemede') DESC, o.id DESC LIMIT 100`).all();
+    res.json({ orders: rows.map(o => ({ id: o.id, sessions: o.sessions, price: o.price / 100, status: o.status, createdAt: o.created_at, member: { id: o.member_id, name: o.ad + ' ' + o.soyad, tel: o.tel } })) });
+  });
+
+  router.put('/trainer-orders/:id', (req, res) => {
+    const status = str(req.body && req.body.status);
+    if (!['odendi', 'iptal'].includes(status)) return res.status(400).json({ error: 'Geçersiz durum.' });
+    const id = Number(req.params.id);
+    if (!db.prepare('SELECT 1 FROM trainer_orders WHERE id = ?').get(id)) return res.status(404).json({ error: 'Seans paketi bulunamadı.' });
+    const r = db.prepare("UPDATE trainer_orders SET status = ?, decided_at = ? WHERE id = ? AND status = 'beklemede'").run(status, new Date().toISOString(), id);
+    if (!r.changes) return res.status(409).json({ error: 'Bu paket artık ödeme beklemiyor.' });
+    res.json({ ok: true });
+  });
+
   router.get('/guests', (req, res) => {
     const rows = db.prepare(`
       SELECT g.id, g.name, g.date, g.fee, g.member_id, m.ad, m.soyad, k.district, ci.label AS city
@@ -333,7 +419,11 @@ function clubInUse(db, clubId) {
   const now = trTime(Date.now());
   const c = db.prepare('SELECT COUNT(*) AS n FROM classes WHERE club_id = ? AND starts_at > ?').get(clubId, now).n;
   const g = db.prepare('SELECT COUNT(*) AS n FROM guests WHERE club_id = ? AND date >= ?').get(clubId, now.slice(0, 10)).n;
+  /* Kulüple birlikte silinen rezervasyon, kullanılmış ek seansı geri yükler; buna izin verilmez. */
+  if (db.prepare('SELECT 1 FROM reservations r JOIN classes c ON c.id = r.class_id WHERE c.club_id = ? AND r.extra = 1').get(clubId)) {
+    return 'Bu kulüpte ücretli antrenör seansı kaydı var; kulüp silinemez.';
+  }
   return c || g ? 'Bu kulüpte ileri tarihli ' + c + ' ders ve ' + g + ' misafir kaydı var. Önce bunları kaldır.' : null;
 }
 
-module.exports = { registerMemberFeatures, registerAdminBookings, applyCancellations, membershipDates, dropReservations, clubInUse, trTime, RULES };
+module.exports = { registerMemberFeatures, registerAdminBookings, applyCancellations, membershipDates, upgradeOptions, dropReservations, clubInUse, trTime, RULES };

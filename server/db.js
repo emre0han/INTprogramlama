@@ -132,6 +132,7 @@ const SCHEMA = `
     class_id   INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
     member_id  INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
     created_at TEXT NOT NULL,
+    extra      INTEGER NOT NULL DEFAULT 0,          -- 1: satın alınan ek seanstan düşer
     UNIQUE (class_id, member_id)         -- aynı derse iki kez yer ayırtılamaz
   );
   CREATE INDEX IF NOT EXISTS reservations_member ON reservations(member_id);
@@ -146,6 +147,17 @@ const SCHEMA = `
     created_at TEXT NOT NULL
   );
   CREATE INDEX IF NOT EXISTS guests_member ON guests(member_id);
+
+  CREATE TABLE IF NOT EXISTS trainer_orders (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    member_id  INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+    sessions   INTEGER NOT NULL CHECK (sessions > 0),
+    price      INTEGER NOT NULL CHECK (price >= 0),    -- kuruş, %20 indirimli
+    status     TEXT NOT NULL DEFAULT 'beklemede' CHECK (status IN ('beklemede', 'odendi', 'iptal')),
+    created_at TEXT NOT NULL,
+    decided_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS trainer_orders_member ON trainer_orders(member_id);
 `;
 
 function openDb(file) {
@@ -197,6 +209,9 @@ function migrate(db) {
   }
   if (!cols.includes('cancel_requested_at')) {
     db.exec('ALTER TABLE members ADD COLUMN cancel_requested_at TEXT');
+  }
+  if (!db.prepare('PRAGMA table_info(reservations)').all().some(c => c.name === 'extra')) {
+    db.exec('ALTER TABLE reservations ADD COLUMN extra INTEGER NOT NULL DEFAULT 0');
   }
   addConstraints(db);
 }

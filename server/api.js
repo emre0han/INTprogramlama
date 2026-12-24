@@ -3,7 +3,7 @@ const express = require('express');
 const { TYPE_LABEL } = require('./catalog');
 const { normalizePhone, normalizeEmail, passwordError, validateSignup, EMAIL_RE } = require('./validate');
 const { registerPublicForms } = require('./forms');
-const { registerMemberFeatures, membershipDates } = require('./bookings');
+const { registerMemberFeatures, membershipDates, upgradeOptions } = require('./bookings');
 const { hashPassword, verifyPassword, DUMMY_HASH, newToken, tokenHash, rateLimiter, readCookie: readNamedCookie } = require('./security');
 
 const COOKIE = 'eemgym_sid';
@@ -246,6 +246,7 @@ function memberView(db, id) {
     ad: m.ad, soyad: m.soyad, email: m.email, tel: m.tel, dogum: m.dogum, kampanya: !!m.kampanya, status: m.status,
     createdAt: m.created_at, commitmentEnd: dates.commitmentEnd.toISOString(),
     cancelRequestedAt: m.cancel_requested_at, cancelDate: dates.cancelDate,
+    upgrades: upgradeOptions(db, id),
     plan: { id: plan.id, name: plan.name, price: plan.price, priceText: formatTL(plan.price), rule: plan.rule, img: plan.img },
     club: { id: m.club_id, district: m.district, type: m.club_type, typeLabel: TYPE_LABEL[m.club_type], city: m.city_label },
     access: access.map(a => ({ ...a, typeLabel: TYPE_LABEL[a.type], home: a.id === m.club_id }))

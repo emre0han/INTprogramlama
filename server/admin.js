@@ -113,6 +113,7 @@ function createAdminApi({ db, secureCookies = false }) {
       recent,
       pendingFreezes: db.prepare("SELECT COUNT(*) AS n FROM freeze_requests WHERE status = 'beklemede'").get().n,
       pendingCancellations: db.prepare("SELECT COUNT(*) AS n FROM members WHERE cancel_requested_at IS NOT NULL AND status <> 'iptal'").get().n,
+      pendingOrders: db.prepare("SELECT COUNT(*) AS n FROM trainer_orders WHERE status = 'beklemede'").get().n,
       newApplications: db.prepare("SELECT COUNT(*) AS n FROM trainer_applications WHERE status = 'yeni'").get().n
     });
   });
