@@ -2,6 +2,8 @@
 
 Bir spor salonu zinciri için hazırlanmış web sitesi: HTML/CSS/JS ön yüz + Node.js (Express) ve SQLite backend.
 
+Projenin amacı, kullanıcı rolleri, gereksinimleri ve kapsamı: [Gereksinim Analizi](docs/gereksinim-analizi.md)
+
 ## Çalıştırma
 
 Gereksinim: **Node.js 22.13 veya üstü** (SQLite için Node'un yerleşik `node:sqlite` modülü kullanılır; ayrıca veritabanı kurmak gerekmez).
