@@ -72,6 +72,8 @@ Admin hesapları üye hesaplarından ayrı tutulur ve siteden açılamaz; yalnı
 | F16 | Üye misafir ekler ve siler; ücret pakete göre hesaplanır. | `uye-paneli.html`, `/api/guests` |
 | F17 | Üye e-posta, telefon ve bildirim tercihini şifresini girerek günceller. | `uye-paneli.html`, `PUT /api/me` |
 | F18 | Üye üyelik iptalini bildirir ya da bildirimini geri alır. | `uye-paneli.html`, `/api/me/cancellation` |
+| F20 | Üye paketini bir üst pakete yükseltir. | `uye-paneli.html`, `PUT /api/me/plan` |
+| F21 | Üye indirimli ek antrenör seansı paketi ister; admin ödemeyi işaretleyince seanslar açılır. | `uye-paneli.html`, `admin.html`, `/api/trainer-orders` |
 
 ### Admin
 
@@ -101,9 +103,11 @@ Admin hesapları üye hesaplarından ayrı tutulur ve siteden açılamaz; yalnı
 | K10 | Üyesi, ileri tarihli dersi ya da misafiri olan kulüp ve içinde kulüp olan şehir silinemez. |
 | K11 | Rezervasyon dersten 48 saat önce açılır; Tüm Şehir ve Plus üyelerine Stüdyo salonlarında 72 saat önce. En geç 2 saat kala iptal edilir. |
 | K12 | Bir derse kontenjandan fazla ya da aynı üye için iki kez yer ayrılmaz. |
-| K13 | Açık hava grupları Tüm Şehir ve Plus'a, antrenör seansları (ayda 2) yalnızca Plus'a açıktır. |
+| K13 | Açık hava grupları Tüm Şehir ve Plus'a, antrenör seansları Plus'a (ayda 2) ve ek seans paketi alan üyelere açıktır. |
 | K14 | Plus üyenin ayda bir misafiri ücretsizdir; diğer misafirler günlük 300 TL'dir. |
 | K15 | Üyelik iptali en az 30 gün önce bildirilir ve taahhüt dolmadan geçerli olmaz. |
+| K16 | Üye yalnızca üst pakete geçebilir; yeni paket hemen geçerlidir. |
+| K17 | Ek antrenör seansı paketlerinde %20 indirim uygulanır; ücret resepsiyonda ödenir. |
 
 Fiyatlar ve kurallar örnek amaçlıdır.
 
@@ -124,6 +128,7 @@ Veritabanı **SQLite**'tır; Node.js'in yerleşik `node:sqlite` modülüyle kull
 | `classes` | Dersler ve antrenör seansları | `club_id` → `clubs` |
 | `reservations` | Rezervasyonlar (üye–ders, çoka çok) | `class_id` → `classes`, `member_id` → `members` |
 | `guests` | Misafir kayıtları | `member_id` → `members`, `club_id` → `clubs` |
+| `trainer_orders` | Ek antrenör seansı paketleri | `member_id` → `members` |
 | `admins` | Yönetici hesapları | |
 | `admin_sessions` | Yönetici oturumları | `admin_id` → `admins` |
 
@@ -146,11 +151,11 @@ Veritabanı **SQLite**'tır; Node.js'in yerleşik `node:sqlite` modülüyle kull
 
 ## 9. Kapsam
 
-**Bu sürümde olanlar:** 4. bölümdeki F1–F19 gereksinimleri.
+**Bu sürümde olanlar:** 4. bölümdeki F1–F21 gereksinimleri.
 
 **Bu sürümde olmayanlar (ileride eklenebilir):**
 
-- Online ödeme ve ek antrenör seansı satın alma
+- Online ödeme
 - Video antrenmanlar
 - E-posta ve SMS gönderimi
 - Mobil uygulama

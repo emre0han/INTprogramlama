@@ -29,7 +29,7 @@ Site yöneticisi **http://localhost:3000/admin.html** adresinden:
 
 - **Özet:** toplam, aktif, dondurulmuş ve iptal üye sayıları, son 30 günün kayıtları, aktif üyelerden aylık gelir
 - **Üyeler:** ada, e-postaya ya da telefona göre arama; duruma, pakete ve şehre göre filtre; üye bilgilerini, paketini ve ana kulübünü düzenleme; durumu *Aktif / Dondurulmuş / İptal* yapma (iptal edilen üye giriş yapamaz); yalnızca yöneticilerin gördüğü not; üyenin oturumlarını kapatma; üyeyi silme
-- **Talepler:** üyelerin dondurma taleplerini onaylama ya da not yazarak reddetme; eğitmen başvurularını okuma, durumunu (*Yeni / Görüşülecek / Olumsuz / Arşiv*) değiştirme ve silme. Onaylanan dondurmada üye başlangıç gününde kendiliğinden *Dondurulmuş*, dönüş gününde yeniden *Aktif* olur (sunucu açılışta ve saatte bir kontrol eder).
+- **Talepler:** üyelerin dondurma taleplerini onaylama ya da not yazarak reddetme; eğitmen başvurularını okuma; ek antrenör seansı paketlerinde ödemeyi işaretleme; başvuru durumunu (*Yeni / Görüşülecek / Olumsuz / Arşiv*) değiştirme ve silme. Onaylanan dondurmada üye başlangıç gününde kendiliğinden *Dondurulmuş*, dönüş gününde yeniden *Aktif* olur (sunucu açılışta ve saatte bir kontrol eder).
 - **Dersler ve misafirler:** grup dersi, açık hava grubu ve antrenör seansı ekleme (haftalık tekrarla), düzenleme, silme; katılımcıları ve beklenen misafirleri görme
 - **Paketler:** ad, aylık fiyat, kısa açıklama, özellikler, kulüp kuralı, görsel, girilebilen kulüp türleri ve salon erişimi. Değişiklik ana sayfada, üyelik formunda ve üye panelinde hemen görünür.
 - **Şehir ve kulüpler:** şehir ekleme, adını değiştirme ve silme; kulüp ekleme, düzenleme (ad, tür, şehir) ve silme
@@ -52,7 +52,7 @@ Veri bütünlüğü için bazı işlemler engellenir: üyesi olan kulüp ya da i
 | `index.html` | Ana sayfa: tanıtım, kulüp türleri, topluluk, üyelik paketleri, SSS |
 | `giris.html` | Üye girişi (e-posta veya telefon) ve şifre sıfırlama isteği |
 | `uye-ol.html` | 3 adımlı üyelik: paket, kulüp ve kişisel bilgiler (paket ve kulüpler API'den gelir) |
-| `uye-paneli.html` | Üye paneli: paket, ana kulüp, taahhüt tarihi, üye bilgileri ve güncelleme, ders rezervasyonu, misafir, üyelik iptali, girilebilen salonlar |
+| `uye-paneli.html` | Üye paneli: paket, ana kulüp, taahhüt tarihi, üye bilgileri ve güncelleme, ders rezervasyonu, misafir, üyelik iptali, paket yükseltme, ek antrenör seansı, girilebilen salonlar |
 | `sifre-yenile.html` | Sıfırlama bağlantısıyla yeni şifre belirleme |
 | `kvkk.html` | KVKK aydınlatma metni |
 | `uyelik-sozlesmesi.html` | Üyelik sözleşmesi |
@@ -88,8 +88,12 @@ Veri bütünlüğü için bazı işlemler engellenir: üyesi olan kulüp ya da i
 | GET | `/api/guests` | Yaklaşan misafirler ve ücret bilgisi |
 | POST | `/api/guests` | Misafir ekler (`name`, `clubId`, `date`) |
 | DELETE | `/api/guests/:id` | Misafir kaydını siler |
+| PUT | `/api/me/plan` | Paketi bir üst pakete yükseltir (`paket`) |
+| GET | `/api/trainer-orders` | Ek seans paketleri, kalan seans, ödeme bekleyen talep |
+| POST | `/api/trainer-orders` | Ek seans paketi ister (`sessions`) |
+| DELETE | `/api/trainer-orders/:id` | Ödeme bekleyen talebi iptal eder |
 
-Admin uç noktaları `/api/admin` altındadır (`login`, `logout`, `me`, `password`, `stats`, `members`, `members/:id`, `members/:id/end-sessions`, `freeze-requests`, `freeze-requests/:id/approve`, `freeze-requests/:id/reject`, `trainer-applications`, `trainer-applications/:id`, `catalog`, `plans/:id`, `cities`, `cities/:id`, `clubs`, `clubs/:id`, `classes`, `classes/:id`, `guests`) ve admin oturumu ister; ayrıntılar `server/admin.js` içinde.
+Admin uç noktaları `/api/admin` altındadır (`login`, `logout`, `me`, `password`, `stats`, `members`, `members/:id`, `members/:id/end-sessions`, `freeze-requests`, `freeze-requests/:id/approve`, `freeze-requests/:id/reject`, `trainer-applications`, `trainer-applications/:id`, `catalog`, `plans/:id`, `cities`, `cities/:id`, `clubs`, `clubs/:id`, `classes`, `classes/:id`, `guests`, `trainer-orders`, `trainer-orders/:id`) ve admin oturumu ister; ayrıntılar `server/admin.js` içinde.
 
 Hatalı alanlar `{ error, fields: { <input id>: mesaj } }` biçiminde döner; ön yüz bu mesajları ilgili alanın altında gösterir.
 
