@@ -16,6 +16,7 @@ npm start
 Ardından tarayıcıda **http://localhost:3000** adresini aç. Sayfalar artık sunucu üzerinden açılmalı; `index.html` dosyaya çift tıklanarak açılırsa formlar API'ye ulaşamaz.
 
 - `npm run dev` — dosya değiştikçe sunucuyu yeniden başlatır.
+- `npm run ornek-dersler` — önümüzdeki 14 gün için örnek ders takvimi ekler (ileri tarihli ders varsa eklemez).
 - `npm test` — API testlerini bellek içi bir veritabanında çalıştırır.
 - Port ve veritabanı yolu ortam değişkenleriyle değiştirilebilir: `PORT=4000`, `DB_FILE=./data/baska.db`.
 - Canlı ortamda `NODE_ENV=production` verilirse oturum çerezi yalnızca HTTPS üzerinden gönderilir.
@@ -29,6 +30,7 @@ Site yöneticisi **http://localhost:3000/admin.html** adresinden:
 - **Özet:** toplam, aktif, dondurulmuş ve iptal üye sayıları, son 30 günün kayıtları, aktif üyelerden aylık gelir
 - **Üyeler:** ada, e-postaya ya da telefona göre arama; duruma, pakete ve şehre göre filtre; üye bilgilerini, paketini ve ana kulübünü düzenleme; durumu *Aktif / Dondurulmuş / İptal* yapma (iptal edilen üye giriş yapamaz); yalnızca yöneticilerin gördüğü not; üyenin oturumlarını kapatma; üyeyi silme
 - **Talepler:** üyelerin dondurma taleplerini onaylama ya da not yazarak reddetme; eğitmen başvurularını okuma, durumunu (*Yeni / Görüşülecek / Olumsuz / Arşiv*) değiştirme ve silme. Onaylanan dondurmada üye başlangıç gününde kendiliğinden *Dondurulmuş*, dönüş gününde yeniden *Aktif* olur (sunucu açılışta ve saatte bir kontrol eder).
+- **Dersler ve misafirler:** grup dersi, açık hava grubu ve antrenör seansı ekleme (haftalık tekrarla), düzenleme, silme; katılımcıları ve beklenen misafirleri görme
 - **Paketler:** ad, aylık fiyat, kısa açıklama, özellikler, kulüp kuralı, görsel, girilebilen kulüp türleri ve salon erişimi. Değişiklik ana sayfada, üyelik formunda ve üye panelinde hemen görünür.
 - **Şehir ve kulüpler:** şehir ekleme, adını değiştirme ve silme; kulüp ekleme, düzenleme (ad, tür, şehir) ve silme
 - **Hesabım:** admin şifresini değiştirme
@@ -50,7 +52,7 @@ Veri bütünlüğü için bazı işlemler engellenir: üyesi olan kulüp ya da i
 | `index.html` | Ana sayfa: tanıtım, kulüp türleri, topluluk, üyelik paketleri, SSS |
 | `giris.html` | Üye girişi (e-posta veya telefon) ve şifre sıfırlama isteği |
 | `uye-ol.html` | 3 adımlı üyelik: paket, kulüp ve kişisel bilgiler (paket ve kulüpler API'den gelir) |
-| `uye-paneli.html` | Üye paneli: paket, ana kulüp, taahhüt tarihi, üye bilgileri, girilebilen salonlar |
+| `uye-paneli.html` | Üye paneli: paket, ana kulüp, taahhüt tarihi, üye bilgileri ve güncelleme, ders rezervasyonu, misafir, üyelik iptali, girilebilen salonlar |
 | `sifre-yenile.html` | Sıfırlama bağlantısıyla yeni şifre belirleme |
 | `kvkk.html` | KVKK aydınlatma metni |
 | `uyelik-sozlesmesi.html` | Üyelik sözleşmesi |
@@ -77,8 +79,17 @@ Veri bütünlüğü için bazı işlemler engellenir: üyesi olan kulüp ya da i
 | GET | `/api/freeze-requests` | Üyenin dondurma talepleri, bu yıl kullandığı ücretsiz gün |
 | POST | `/api/freeze-requests` | Dondurma talebi; ücretsiz ve ücretli günleri sunucu hesaplar |
 | POST | `/api/freeze-requests/:id/cancel` | Onay bekleyen talebi iptal eder |
+| PUT | `/api/me` | E-posta, telefon ve kampanya tercihini günceller (mevcut şifre gerekir) |
+| POST | `/api/me/cancellation` | Üyelik iptalini bildirir |
+| DELETE | `/api/me/cancellation` | İptal bildirimini geri alır |
+| GET | `/api/classes` | Üyenin katılabileceği 14 günlük ders takvimi |
+| POST | `/api/reservations` | Derse yer ayırtır (`classId`) |
+| DELETE | `/api/reservations/:id` | Rezervasyonu iptal eder |
+| GET | `/api/guests` | Yaklaşan misafirler ve ücret bilgisi |
+| POST | `/api/guests` | Misafir ekler (`name`, `clubId`, `date`) |
+| DELETE | `/api/guests/:id` | Misafir kaydını siler |
 
-Admin uç noktaları `/api/admin` altındadır (`login`, `logout`, `me`, `password`, `stats`, `members`, `members/:id`, `members/:id/end-sessions`, `freeze-requests`, `freeze-requests/:id/approve`, `freeze-requests/:id/reject`, `trainer-applications`, `trainer-applications/:id`, `catalog`, `plans/:id`, `cities`, `cities/:id`, `clubs`, `clubs/:id`) ve admin oturumu ister; ayrıntılar `server/admin.js` içinde.
+Admin uç noktaları `/api/admin` altındadır (`login`, `logout`, `me`, `password`, `stats`, `members`, `members/:id`, `members/:id/end-sessions`, `freeze-requests`, `freeze-requests/:id/approve`, `freeze-requests/:id/reject`, `trainer-applications`, `trainer-applications/:id`, `catalog`, `plans/:id`, `cities`, `cities/:id`, `clubs`, `clubs/:id`, `classes`, `classes/:id`, `guests`) ve admin oturumu ister; ayrıntılar `server/admin.js` içinde.
 
 Hatalı alanlar `{ error, fields: { <input id>: mesaj } }` biçiminde döner; ön yüz bu mesajları ilgili alanın altında gösterir.
 
@@ -103,6 +114,8 @@ server/
   api.js        /api uç noktaları
   admin.js      /api/admin uç noktaları
   forms.js      eğitmen başvurusu ve dondurma talepleri (üye ve admin uç noktaları)
+  bookings.js   ders rezervasyonu, misafir, bilgi güncelleme, üyelik iptali
+  seed-classes.js  örnek ders takvimi komutu
   create-admin.js  admin hesabı oluşturma komutu
   db.js         SQLite şeması ve katalog yüklemesi
   catalog.js    ilk açılışta yüklenen paket, şehir ve kulüp verisi
@@ -110,6 +123,7 @@ server/
   security.js   şifre hash'leme, belirteçler, istek sınırlama
 test/          API ve admin API testleri
 admin.html, js/admin.js, css/admin.css   yönetim paneli
+js/panel.js    üye panelindeki ders, misafir, bilgi ve iptal bölümleri
 js/tools.js    hesaplayıcılar, eğitmen başvurusu ve dondurma formu
 ```
 

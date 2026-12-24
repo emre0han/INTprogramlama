@@ -40,6 +40,9 @@ Kullanıcıların teknik bilgisi olmadığı ve siteye çoğunlukla telefondan g
 | Eğitmen başvurusu yapma | ✓ | ✓ | – |
 | Kendi üyelik bilgilerini görme | – | ✓ | – |
 | Dondurma talebi açma, bekleyen talebini iptal etme | – | ✓ | – |
+| Ders ve antrenör seansına yer ayırtma, misafir ekleme | – | ✓ | – |
+| İletişim bilgilerini güncelleme, üyelik iptalini bildirme | – | ✓ | – |
+| Ders ekleme, düzenleme, silme; katılımcı ve misafirleri görme | – | – | ✓ |
 | Tüm üyeleri arama, düzenleme, silme | – | – | ✓ |
 | Dondurma taleplerini ve başvuruları sonuçlandırma | – | – | ✓ |
 | Paket düzenleme; şehir ve kulüp ekleme, düzenleme, silme | – | – | ✓ |
@@ -65,6 +68,10 @@ Admin hesapları üye hesaplarından ayrı tutulur ve siteden açılamaz; yalnı
 | F6 | Üye şifresini süreli ve tek kullanımlık bağlantıyla yeniler. | `sifre-yenile.html`, `POST /api/auth/forgot`, `/reset` |
 | F7 | Üye paketini, ana kulübünü, taahhüt bitişini ve girebildiği salonları görür. | `uye-paneli.html`, `GET /api/me` |
 | F8 | Üye dondurma talebi açar, durumunu izler ve bekleyen talebini iptal eder. | `uyelik-dondurma.html`, `/api/freeze-requests` |
+| F15 | Üye ders takvimini görür, yer ayırtır ve rezervasyonunu iptal eder. | `uye-paneli.html`, `/api/classes`, `/api/reservations` |
+| F16 | Üye misafir ekler ve siler; ücret pakete göre hesaplanır. | `uye-paneli.html`, `/api/guests` |
+| F17 | Üye e-posta, telefon ve bildirim tercihini şifresini girerek günceller. | `uye-paneli.html`, `PUT /api/me` |
+| F18 | Üye üyelik iptalini bildirir ya da bildirimini geri alır. | `uye-paneli.html`, `/api/me/cancellation` |
 
 ### Admin
 
@@ -76,6 +83,7 @@ Admin hesapları üye hesaplarından ayrı tutulur ve siteden açılamaz; yalnı
 | F12 | Dondurma talepleri onaylanır ya da not yazılarak reddedilir. | `/api/admin/freeze-requests` |
 | F13 | Eğitmen başvurularının durumu değiştirilir, başvurular silinir. | `/api/admin/trainer-applications` |
 | F14 | Paketler düzenlenir; şehir ve kulüpler eklenir, düzenlenir, silinir. | `/api/admin/plans`, `/cities`, `/clubs` |
+| F19 | Dersler eklenir (haftalık tekrarla), düzenlenir, silinir; katılımcılar ve misafirler görülür. | `/api/admin/classes`, `/guests` |
 
 ## 5. İş kuralları
 
@@ -90,7 +98,12 @@ Admin hesapları üye hesaplarından ayrı tutulur ve siteden açılamaz; yalnı
 | K7 | Ücretsiz hak bitince en fazla 90 gün ücretli dondurma yapılabilir; başlayan her 30 gün için 250 TL alınır. |
 | K8 | Bir üyenin aynı anda tek açık dondurma talebi olabilir. |
 | K9 | Üyeliği iptal edilen kişi giriş yapamaz. |
-| K10 | Üyesi olan kulüp ve içinde kulüp olan şehir silinemez. |
+| K10 | Üyesi, ileri tarihli dersi ya da misafiri olan kulüp ve içinde kulüp olan şehir silinemez. |
+| K11 | Rezervasyon dersten 48 saat önce açılır; Tüm Şehir ve Plus üyelerine Stüdyo salonlarında 72 saat önce. En geç 2 saat kala iptal edilir. |
+| K12 | Bir derse kontenjandan fazla ya da aynı üye için iki kez yer ayrılmaz. |
+| K13 | Açık hava grupları Tüm Şehir ve Plus'a, antrenör seansları (ayda 2) yalnızca Plus'a açıktır. |
+| K14 | Plus üyenin ayda bir misafiri ücretsizdir; diğer misafirler günlük 300 TL'dir. |
+| K15 | Üyelik iptali en az 30 gün önce bildirilir ve taahhüt dolmadan geçerli olmaz. |
 
 Fiyatlar ve kurallar örnek amaçlıdır.
 
@@ -108,6 +121,9 @@ Veritabanı **SQLite**'tır; Node.js'in yerleşik `node:sqlite` modülüyle kull
 | `password_resets` | Şifre sıfırlama bağlantıları | `member_id` → `members` |
 | `freeze_requests` | Dondurma talepleri | `member_id` → `members` |
 | `trainer_applications` | Eğitmen başvuruları | `tercih` → `clubs` (boş olabilir) |
+| `classes` | Dersler ve antrenör seansları | `club_id` → `clubs` |
+| `reservations` | Rezervasyonlar (üye–ders, çoka çok) | `class_id` → `classes`, `member_id` → `members` |
+| `guests` | Misafir kayıtları | `member_id` → `members`, `club_id` → `clubs` |
 | `admins` | Yönetici hesapları | |
 | `admin_sessions` | Yönetici oturumları | `admin_id` → `admins` |
 
@@ -130,15 +146,13 @@ Veritabanı **SQLite**'tır; Node.js'in yerleşik `node:sqlite` modülüyle kull
 
 ## 9. Kapsam
 
-**Bu sürümde olanlar:** 4. bölümdeki F1–F14 gereksinimleri.
+**Bu sürümde olanlar:** 4. bölümdeki F1–F19 gereksinimleri.
 
 **Bu sürümde olmayanlar (ileride eklenebilir):**
 
-- Online ödeme
-- Grup dersi ve antrenör seansı rezervasyonu
+- Online ödeme ve ek antrenör seansı satın alma
 - Video antrenmanlar
-- Üye panelinden misafir ekleme, bilgi güncelleme ve üyelik iptali
 - E-posta ve SMS gönderimi
 - Mobil uygulama
 
-Kapsam, bir ders projesinde tamamlanabilmesi için üyelik yaşam döngüsüyle (kayıt, görüntüleme, dondurma, yönetim) sınırlanmıştır.
+Kapsam, bir ders projesinde tamamlanabilmesi için üyelik yaşam döngüsüyle (kayıt, rezervasyon, misafir, dondurma, iptal, yönetim) sınırlanmıştır.
