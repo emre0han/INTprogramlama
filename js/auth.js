@@ -9,10 +9,9 @@
   /* ---------- API ---------- */
 
   /* Resolves to {ok, status, data}; network failures become status 0 with a Turkish message. */
-  function api(path, body) {
-    var opts = { credentials: 'same-origin', headers: { Accept: 'application/json' } };
+  function api(path, body, method) {
+    var opts = { method: method || (body !== undefined ? 'POST' : 'GET'), credentials: 'same-origin', headers: { Accept: 'application/json' } };
     if (body !== undefined) {
-      opts.method = 'POST';
       opts.headers['Content-Type'] = 'application/json';
       opts.body = JSON.stringify(body);
     }
@@ -786,7 +785,7 @@
     }
     function setText(id, v) { document.getElementById(id).textContent = v; }
 
-    api('/me').then(function (r) {
+    function loadMe() { return api('/me').then(function (r) {
       if (r.status === 401) { window.location.replace('giris.html?next=uye-paneli.html'); return; }
       if (!r.ok) {
         document.getElementById('panel-loading').textContent = r.data.error || 'Bilgilerin yüklenemedi.';
@@ -831,7 +830,11 @@
 
       document.getElementById('panel-loading').hidden = true;
       document.getElementById('panel-body').hidden = false;
-    });
+      return m;
+    }); }
+
+    /* js/panel.js (dersler, misafir, bilgi güncelleme, iptal) bunları kullanır. */
+    window.EEMGYM = { api: api, setBusy: setBusy, showError: showError, showFieldErrors: showFieldErrors, formatPhone: formatPhone, fmtDate: fmtDate, loadMe: loadMe, ready: loadMe() };
 
     /* Freeze requests (uyelik-dondurma.html → /api/freeze-requests) */
     var FR_STATUS = { beklemede: 'Onay bekliyor', onaylandi: 'Onaylandı', reddedildi: 'Reddedildi', iptal: 'İptal ettin' };

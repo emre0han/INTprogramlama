@@ -63,7 +63,63 @@
               <div><dt>Doğum tarihi</dt><dd id="p-dogum"></dd></div>
               <div><dt>Kampanya bildirimleri</dt><dd id="p-kampanya"></dd></div>
             </dl>
-            <p class="panel-note">Bilgilerini değiştirmek için resepsiyona uğra ya da <a href="mailto:merhaba@eemgym.example">merhaba@eemgym.example</a> adresine yaz.</p>
+            <p class="panel-note">Adını ya da doğum tarihini değiştirmek için resepsiyona uğra ya da <a href="mailto:merhaba@eemgym.example">merhaba@eemgym.example</a> adresine yaz.</p>
+            <details class="panel-more" id="u-box">
+              <summary>Bilgilerimi güncelle</summary>
+              <form id="u-form" class="panel-form" novalidate>
+                <div class="field"><label for="u-email">E-posta</label><input id="u-email" type="email" autocomplete="email" aria-describedby="u-email-err"><p class="field-error" id="u-email-err" hidden></p></div>
+                <div class="field"><label for="u-tel">Cep telefonu</label><input id="u-tel" type="tel" autocomplete="tel" aria-describedby="u-tel-err"><p class="field-error" id="u-tel-err" hidden></p></div>
+                <label class="check"><input id="u-kampanya" type="checkbox"><span>Kampanya bildirimleri gönderilsin</span></label>
+                <div class="field"><label for="u-pass">Mevcut şifren</label><input id="u-pass" type="password" autocomplete="current-password" aria-describedby="u-pass-err"><p class="field-error" id="u-pass-err" hidden></p></div>
+                <button type="submit" class="btn btn-red btn-sm">Kaydet</button>
+              </form>
+            </details>
+            <p class="form-status" id="u-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="panel-card panel-wide" id="dersler" aria-labelledby="cl-h">
+          <div class="panel-card-inner">
+            <h2 class="panel-h" id="cl-h">Dersler ve rezervasyon</h2>
+            <h3 class="panel-sub">Rezervasyonların</h3>
+            <p id="cl-mine-empty">Henüz rezervasyonun yok.</p>
+            <ul class="cl-list" id="cl-mine"></ul>
+            <h3 class="panel-sub">Ders takvimi</h3>
+            <div class="cl-filters">
+              <div class="field"><label for="cl-club">Kulüp</label><select id="cl-club"></select></div>
+              <div class="field"><label for="cl-kind">Tür</label><select id="cl-kind"><option value="">Tümü</option></select></div>
+            </div>
+            <p class="form-status" id="cl-status" role="status" aria-live="polite"></p>
+            <p id="cl-empty" hidden>Bu seçimde önümüzdeki 14 gün için ders yok.</p>
+            <ul class="cl-list" id="cl-all"></ul>
+            <button type="button" class="btn btn-outline btn-sm" id="cl-more" hidden>Daha fazla göster</button>
+            <p class="panel-note">Rezervasyon dersten 48 saat önce açılır; Tüm Şehir ve Plus üyelerine Stüdyo derslerinde 72 saat önce. En geç 2 saat kala iptal edebilirsin. <span id="cl-pt" hidden>Antrenör seansı hakkın ayda 2.</span></p>
+          </div>
+        </section>
+
+        <section class="panel-card" id="misafir" aria-labelledby="g-h">
+          <div class="panel-card-inner">
+            <h2 class="panel-h" id="g-h">Misafirlerin</h2>
+            <p id="g-empty">Yaklaşan misafir kaydın yok.</p>
+            <ul class="cl-list" id="g-list"></ul>
+            <form id="g-form" class="panel-form" novalidate>
+              <div class="field"><label for="g-name">Misafirinin adı soyadı</label><input id="g-name" type="text" maxlength="40" autocomplete="off" aria-describedby="g-name-err"><p class="field-error" id="g-name-err" hidden></p></div>
+              <div class="field"><label for="g-club">Kulüp</label><select id="g-club" aria-describedby="g-club-err"></select><p class="field-error" id="g-club-err" hidden></p></div>
+              <div class="field"><label for="g-date">Geliş tarihi</label><input id="g-date" type="date" aria-describedby="g-date-err"><p class="field-error" id="g-date-err" hidden></p></div>
+              <button type="submit" class="btn btn-red btn-sm">Misafir ekle</button>
+            </form>
+            <p class="form-status" id="g-status" role="status" aria-live="polite"></p>
+            <p class="panel-note" id="g-rule"></p>
+          </div>
+        </section>
+
+        <section class="panel-card" id="iptal" aria-labelledby="c-h">
+          <div class="panel-card-inner">
+            <h2 class="panel-h" id="c-h">Üyelik iptali</h2>
+            <p id="c-text"></p>
+            <p class="panel-cta"><button type="button" class="btn btn-outline btn-sm" id="c-btn"></button></p>
+            <p class="form-status" id="c-status" role="status" aria-live="polite"></p>
+            <p class="panel-note">Taşınma ya da sağlık raporu gibi durumlarda taahhüt dolmadan çıkış için kulüp müdürüyle görüş. Ayrıntılar <a href="uyelik-sozlesmesi.html#fesih">sözleşmenin 13. maddesinde</a>.</p>
           </div>
         </section>
 
@@ -100,5 +156,6 @@
 </footer>
 
 <script src="js/auth.js" defer></script>
+<script src="js/panel.js" defer></script>
 </body>
 </html>
