@@ -49,6 +49,7 @@
     <a href="#ozet" data-view="ozet">Özet</a>
     <a href="#uyeler" data-view="uyeler">Üyeler</a>
     <a href="#talepler" data-view="talepler">Talepler <span class="nav-count" id="nav-count" hidden></span></a>
+    <a href="#dersler" data-view="dersler">Dersler ve misafirler</a>
     <a href="#paketler" data-view="paketler">Paketler</a>
     <a href="#kulupler" data-view="kulupler">Şehir ve kulüpler</a>
     <a href="#hesap" data-view="hesap">Hesabım</a>
@@ -154,6 +155,46 @@
           </div>
         </div>
         <div class="apps" id="app-list"></div>
+      </section>
+    </section>
+
+    <!-- Dersler ve misafirler -->
+    <section class="view" id="view-dersler" aria-labelledby="h-dersler" hidden>
+      <h1 id="h-dersler">Dersler ve misafirler</h1>
+      <form class="card" id="class-form" novalidate>
+        <h2 id="cf-title-h">Yeni ders</h2>
+        <div class="class-fields">
+          <div class="f"><label for="cf-kind">Tür</label><select id="cf-kind" name="kind"><option value="grup">Grup dersi</option><option value="acikhava">Açık hava grubu</option><option value="antrenor">Kişisel antrenör</option></select><p class="f-err" hidden></p></div>
+          <div class="f"><label for="cf-title">Ders adı</label><input id="cf-title" name="title" maxlength="60"><p class="f-err" hidden></p></div>
+          <div class="f"><label for="cf-club">Kulüp</label><select id="cf-club" name="club_id"></select><p class="f-err" hidden></p></div>
+          <div class="f"><label for="cf-trainer">Eğitmen (isteğe bağlı)</label><input id="cf-trainer" name="trainer" maxlength="60"><p class="f-err" hidden></p></div>
+          <div class="f"><label for="cf-start">Tarih ve saat</label><input id="cf-start" name="starts_at" type="datetime-local"><p class="f-err" hidden></p></div>
+          <div class="f"><label for="cf-duration">Süre (dakika)</label><input id="cf-duration" name="duration" type="number" min="15" max="240" value="50"><p class="f-err" hidden></p></div>
+          <div class="f"><label for="cf-capacity">Kontenjan</label><input id="cf-capacity" name="capacity" type="number" min="1" max="200" value="20"><p class="f-err" hidden></p></div>
+          <div class="f" id="cf-weeks-box"><label for="cf-weeks">Kaç hafta tekrarlansın</label><input id="cf-weeks" name="weeks" type="number" min="1" max="12" value="1"><p class="f-err" hidden></p></div>
+        </div>
+        <div class="actions actions-start">
+          <button class="adm-btn" type="submit" id="cf-submit">Dersi ekle</button>
+          <button class="adm-btn adm-btn-ghost" type="button" id="cf-cancel" hidden>Vazgeç</button>
+        </div>
+      </form>
+      <section class="card" aria-labelledby="h-cl">
+        <div class="card-head">
+          <h2 id="h-cl">Yaklaşan dersler</h2>
+          <div class="f f-inline"><label for="cl-club">Kulüp</label><select id="cl-club"><option value="">Tümü</option></select></div>
+        </div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Zaman</th><th>Ders</th><th>Kulüp</th><th class="num">Dolu</th><th><span class="sr-only">İşlem</span></th></tr></thead>
+          <tbody id="class-rows"></tbody>
+        </table></div>
+        <p class="muted small">En yakın 200 ders listelenir.</p>
+      </section>
+      <section class="card" aria-labelledby="h-guests">
+        <h2 id="h-guests">Beklenen misafirler</h2>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Tarih</th><th>Misafir</th><th>Üye</th><th>Kulüp</th><th class="num">Ücret</th></tr></thead>
+          <tbody id="guest-rows"></tbody>
+        </table></div>
       </section>
     </section>
 

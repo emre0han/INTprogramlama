@@ -160,7 +160,7 @@
 
   /* ---------- Router ---------- */
 
-  var VIEWS = { ozet: renderStats, uyeler: loadMembers, talepler: renderRequests, paketler: renderPlans, kulupler: renderClubs, hesap: function () {} };
+  var VIEWS = { ozet: renderStats, uyeler: loadMembers, talepler: renderRequests, dersler: renderClasses, paketler: renderPlans, kulupler: renderClubs, hesap: function () {} };
   function route() {
     var name = location.hash.slice(1);
     if (!VIEWS[name]) name = 'ozet';
@@ -184,6 +184,7 @@
         [s.total, 'Toplam üye'], [s.byStatus.aktif, 'Aktif'], [s.byStatus.dondurulmus, 'Dondurulmuş'],
         [s.byStatus.iptal, 'İptal'], [s.last30, 'Son 30 günde kayıt'],
         [s.pendingFreezes, 'Onay bekleyen dondurma'], [s.newApplications, 'Yeni eğitmen başvurusu'],
+        [s.pendingCancellations, 'İptal bildirimi'],
         [s.monthlyRevenueText, 'Aylık gelir (aktif)', true]
       ].forEach(function (t) {
         tiles.appendChild(h('div', { className: 'tile' + (t[2] ? ' tile-accent' : '') }, h('p', { className: 'tile-v' }, t[0]), h('p', { className: 'tile-l' }, t[1])));
@@ -400,7 +401,8 @@
       mMsg.textContent = '';
       document.getElementById('md-title').textContent = m.ad + ' ' + m.soyad;
       document.getElementById('md-meta').textContent = 'Üye no ' + m.id + ' · Kayıt ' + fmtDate(m.createdAt) +
-        ' · Taahhüt bitişi ' + fmtDate(m.commitmentEnd) + ' · Açık oturum: ' + m.activeSessions;
+        ' · Taahhüt bitişi ' + fmtDate(m.commitmentEnd) + ' · Açık oturum: ' + m.activeSessions +
+        (m.cancelRequestedAt ? ' · İptal bildirimi var, son gün ' + fmtDate(m.cancelDate) : '');
       fillSelect(mForm.elements.paket, catalog.plans.map(function (p) { return { value: p.id, label: p.name + ' (' + p.priceText + ')' }; }));
       var f = mForm.elements;
       f.ad.value = m.ad; f.soyad.value = m.soyad; f.email.value = m.email; f.tel.value = fmtPhone(m.tel);
@@ -462,6 +464,109 @@
       refreshAfterMemberChange();
     });
   });
+
+  /* ---------- Dersler ve misafirler (server/bookings.js) ---------- */
+
+  var classForm = document.getElementById('class-form');
+  var classFilter = document.getElementById('cl-club');
+  var editingClass = null;
+
+  function fmtDateTime(s) { return new Date(s + ':00').toLocaleString('tr-TR', { day: 'numeric', month: 'short', weekday: 'short', hour: '2-digit', minute: '2-digit' }); }
+
+  function renderClasses() {
+    var clubs = allClubs().map(function (k) { return { value: k.id, label: k.city + ', ' + k.district }; });
+    var chosen = classForm.elements.club_id.value;
+    fillSelect(classForm.elements.club_id, clubs);
+    if (!chosen && clubs.length) classForm.elements.club_id.value = clubs[0].value;
+    fillSelect(classFilter, clubs, true);
+    loadClasses();
+    loadGuests();
+  }
+
+  function loadClasses() {
+    api('GET', '/classes' + (classFilter.value ? '?club=' + encodeURIComponent(classFilter.value) : '')).then(function (r) {
+      if (!r.ok) return handleError(r);
+      var tb = document.getElementById('class-rows');
+      tb.innerHTML = '';
+      if (!r.data.classes.length) tb.appendChild(h('tr', null, h('td', { colSpan: 5, className: 'empty' }, 'Yaklaşan ders yok.')));
+      r.data.classes.forEach(function (c) {
+        tb.appendChild(h('tr', null,
+          h('td', { className: 'nowrap' }, fmtDateTime(c.starts_at), h('small', { className: 'muted block' }, c.duration + ' dk')),
+          h('td', null, h('strong', null, c.title), h('small', { className: 'muted block' }, c.kindLabel + (c.trainer ? ' · ' + c.trainer : ''))),
+          h('td', null, c.club),
+          h('td', { className: 'num' }, c.reserved + ' / ' + c.capacity),
+          h('td', null, h('div', { className: 'actions' },
+            c.reserved ? h('button', { type: 'button', className: 'adm-btn adm-btn-ghost adm-btn-sm', onclick: function () { toggleParticipants(c, this); } }, 'Katılımcılar') : null,
+            h('button', { type: 'button', className: 'adm-btn adm-btn-ghost adm-btn-sm', onclick: function () { editClass(c); } }, 'Düzenle'),
+            h('button', { type: 'button', className: 'adm-btn adm-btn-danger adm-btn-sm', onclick: function () { deleteClass(c); } }, 'Sil')))));
+      });
+    });
+  }
+  classFilter.addEventListener('change', loadClasses);
+
+  function toggleParticipants(c, btn) {
+    var row = btn.closest('tr');
+    if (row.nextSibling && row.nextSibling.className === 'participants') { row.nextSibling.remove(); return; }
+    busy(btn, true);
+    api('GET', '/classes/' + c.id).then(function (r) {
+      busy(btn, false);
+      if (!r.ok) return handleError(r);
+      var names = r.data.participants.map(function (m) { return m.ad + ' ' + m.soyad + ' (' + fmtPhone(m.tel) + ')'; }).join(', ');
+      row.after(h('tr', { className: 'participants' }, h('td', { colSpan: 5 }, names || 'Rezervasyon yok.')));
+    });
+  }
+
+  function editClass(c) {
+    editingClass = c ? c.id : null;
+    formErrors(classForm, {});
+    if (c) ['kind', 'title', 'club_id', 'trainer', 'starts_at', 'duration', 'capacity'].forEach(function (k) { classForm.elements[k].value = c[k]; });
+    else { classForm.elements.title.value = ''; classForm.elements.weeks.value = 1; }
+    document.getElementById('cf-title-h').textContent = c ? 'Dersi düzenle' : 'Yeni ders';
+    document.getElementById('cf-submit').textContent = c ? 'Kaydet' : 'Dersi ekle';
+    document.getElementById('cf-cancel').hidden = !c;
+    document.getElementById('cf-weeks-box').hidden = !!c;
+    if (c) classForm.elements.title.focus();
+  }
+  document.getElementById('cf-cancel').addEventListener('click', function () { editClass(null); });
+
+  classForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var body = {};
+    ['kind', 'title', 'club_id', 'trainer', 'starts_at', 'duration', 'capacity', 'weeks'].forEach(function (k) { body[k] = classForm.elements[k].value; });
+    var btn = document.getElementById('cf-submit');
+    busy(btn, true);
+    api(editingClass ? 'PUT' : 'POST', '/classes' + (editingClass ? '/' + editingClass : ''), body).then(function (r) {
+      busy(btn, false);
+      if (!r.ok) return handleError(r, classForm);
+      toast(editingClass ? 'Ders kaydedildi.' : r.data.created + ' ders eklendi.');
+      editClass(null);
+      loadClasses();
+    });
+  });
+
+  function deleteClass(c) {
+    if (!window.confirm(c.title + ' (' + fmtDateTime(c.starts_at) + ') silinsin mi?' + (c.reserved ? ' ' + c.reserved + ' üyenin rezervasyonu da silinir.' : ''))) return;
+    api('DELETE', '/classes/' + c.id).then(function (r) {
+      if (!r.ok) return handleError(r);
+      if (editingClass === c.id) editClass(null);
+      toast('Ders silindi.');
+      loadClasses();
+    });
+  }
+
+  function loadGuests() {
+    api('GET', '/guests').then(function (r) {
+      if (!r.ok) return handleError(r);
+      var tb = document.getElementById('guest-rows');
+      tb.innerHTML = '';
+      if (!r.data.guests.length) tb.appendChild(h('tr', null, h('td', { colSpan: 5, className: 'empty' }, 'Beklenen misafir yok.')));
+      r.data.guests.forEach(function (g) {
+        tb.appendChild(h('tr', null, h('td', { className: 'nowrap' }, fmtDate(g.date)), h('td', null, g.name),
+          h('td', null, h('button', { type: 'button', className: 'link-btn-adm', onclick: function () { openMember(g.member.id); } }, g.member.name)),
+          h('td', null, g.club), h('td', { className: 'num' }, g.fee ? '₺' + g.fee : 'Ücretsiz')));
+      });
+    });
+  }
 
   /* ---------- Paketler ---------- */
 
