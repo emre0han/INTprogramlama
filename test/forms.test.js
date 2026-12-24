@@ -92,6 +92,7 @@ test('ücretsiz ve ücretli günlerin bölünmesi', () => {
 
 test('dondurma talebi, iptal, onay ve dönüş', async () => {
   const start = iso(inDays(5));
+  const before = new Date((await M('/me')).data.member.commitmentEnd);
   const r = await M('/freeze-requests', { body: { odeme: 'aylik', baslangic: start, sure: 20, sebep: 'seyahat' } });
   assert.equal(r.status, 201, JSON.stringify(r.data));
   assert.equal(r.data.request.freeDays, 15);
@@ -116,6 +117,10 @@ test('dondurma talebi, iptal, onay ve dönüş', async () => {
   assert.equal((await A('/freeze-requests/' + id + '/approve', { body: {} })).status, 200);
   assert.equal((await A('/freeze-requests/' + id + '/approve', { body: {} })).status, 409); // tekrar onaylanmaz
   assert.equal((await M('/freeze-requests/' + id + '/cancel', { body: {} })).status, 409); // onaylı talep iptal edilemez
+
+  // sözleşme madde 7: taahhüt, onaylanan 20 gün kadar uzar (iptal edilen talep sayılmaz)
+  before.setDate(before.getDate() + 20);
+  assert.equal((await M('/me')).data.member.commitmentEnd, before.toISOString());
 
   const status = () => db.prepare('SELECT status FROM members WHERE id = ?').get(memberId).status;
   assert.equal(status(), 'aktif'); // başlangıç günü henüz gelmedi

@@ -239,6 +239,9 @@ function memberView(db, id) {
   const start = new Date(m.created_at);
   const end = new Date(start);
   end.setMonth(end.getMonth() + COMMITMENT_MONTHS);
+  /* Sözleşme madde 7: onaylanan dondurma süresi kadar taahhüt uzar. */
+  const frozen = db.prepare("SELECT COALESCE(SUM(days), 0) AS n FROM freeze_requests WHERE member_id = ? AND status = 'onaylandi'").get(id).n;
+  end.setDate(end.getDate() + frozen);
 
   return {
     ad: m.ad, soyad: m.soyad, email: m.email, tel: m.tel, dogum: m.dogum, kampanya: !!m.kampanya, status: m.status,
