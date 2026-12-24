@@ -7,6 +7,7 @@ const {
   validateMemberEdit, validatePlan, validateCity, validateClub, slugify, passwordError, STATUSES
 } = require('./validate');
 const { registerAdminForms } = require('./forms');
+const { registerAdminBookings, dropReservations, clubInUse } = require('./bookings');
 const { hashPassword, verifyPassword, DUMMY_HASH, newToken, tokenHash, rateLimiter, readCookie } = require('./security');
 
 const COOKIE = 'eemgym_admin';
@@ -111,6 +112,7 @@ function createAdminApi({ db, secureCookies = false }) {
       plans: plans.map(p => ({ id: p.id, name: p.name, active: p.active, total: p.total, revenueText: formatTL(p.price * p.active) })),
       recent,
       pendingFreezes: db.prepare("SELECT COUNT(*) AS n FROM freeze_requests WHERE status = 'beklemede'").get().n,
+      pendingCancellations: db.prepare("SELECT COUNT(*) AS n FROM members WHERE cancel_requested_at IS NOT NULL AND status <> 'iptal'").get().n,
       newApplications: db.prepare("SELECT COUNT(*) AS n FROM trainer_applications WHERE status = 'yeni'").get().n
     });
   });
@@ -118,6 +120,10 @@ function createAdminApi({ db, secureCookies = false }) {
   /* ---------- Dondurma talepleri, eğitmen başvuruları (server/forms.js) ---------- */
 
   registerAdminForms(router, { db });
+
+  /* ---------- Dersler, misafirler (server/bookings.js) ---------- */
+
+  registerAdminBookings(router, { db });
 
   /* ---------- Üyeler ---------- */
 
@@ -179,7 +185,13 @@ function createAdminApi({ db, secureCookies = false }) {
       UPDATE members SET ad = ?, soyad = ?, email = ?, tel = ?, dogum = ?, plan_id = ?, club_id = ?,
         kampanya = ?, status = ?, note = ? WHERE id = ?`)
       .run(v.ad, v.soyad, v.email, v.tel, v.dogum, v.paket, v.kulup, v.kampanya ? 1 : 0, v.status, v.note, id);
-    if (v.status === 'iptal') db.prepare('DELETE FROM sessions WHERE member_id = ?').run(id);
+    if (v.status === 'iptal') {
+      db.prepare('DELETE FROM sessions WHERE member_id = ?').run(id);
+      dropReservations(db, id);
+    } else if (existing.status === 'iptal') {
+      /* Yeniden açılan üyelikte eski iptal bildirimi geçersizdir. */
+      db.prepare('UPDATE members SET cancel_requested_at = NULL WHERE id = ?').run(id);
+    }
     res.json({ member: memberDetail(id) });
   });
 
@@ -306,6 +318,8 @@ function createAdminApi({ db, secureCookies = false }) {
   router.delete('/clubs/:id', (req, res) => {
     const n = db.prepare('SELECT COUNT(*) AS n FROM members WHERE club_id = ?').get(req.params.id).n;
     if (n) return res.status(409).json({ error: n + ' üyenin ana kulübü burası. Önce bu üyeleri başka bir kulübe taşı.' });
+    const inUse = clubInUse(db, req.params.id);
+    if (inUse) return res.status(409).json({ error: inUse });
     const r = db.prepare('DELETE FROM clubs WHERE id = ?').run(req.params.id);
     if (!r.changes) return res.status(404).json({ error: 'Kulüp bulunamadı.' });
     res.json({ ok: true });

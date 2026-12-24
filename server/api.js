@@ -3,13 +3,13 @@ const express = require('express');
 const { TYPE_LABEL } = require('./catalog');
 const { normalizePhone, normalizeEmail, passwordError, validateSignup, EMAIL_RE } = require('./validate');
 const { registerPublicForms } = require('./forms');
+const { registerMemberFeatures, membershipDates } = require('./bookings');
 const { hashPassword, verifyPassword, DUMMY_HASH, newToken, tokenHash, rateLimiter, readCookie: readNamedCookie } = require('./security');
 
 const COOKIE = 'eemgym_sid';
 const SESSION_SHORT_MS = 12 * 60 * 60 * 1000;      // "Beni hatırla" yok: 12 saat, tarayıcı kapanınca biter
 const SESSION_LONG_MS = 30 * 24 * 60 * 60 * 1000;  // "Beni hatırla": 30 gün
 const RESET_TTL_MS = 5 * 60 * 1000;                // giris.html'deki "5 dakika" metniyle aynı
-const COMMITMENT_MONTHS = 12;
 
 function createApi({ db, baseUrl, log = console.log, secureCookies = false }) {
   const router = express.Router();
@@ -201,6 +201,10 @@ function createApi({ db, baseUrl, log = console.log, secureCookies = false }) {
 
   registerPublicForms(router, { db, requireAuth, rateLimiter, tooMany });
 
+  /* ---------- Rezervasyon, misafir, bilgi güncelleme, iptal (server/bookings.js) ---------- */
+
+  registerMemberFeatures(router, { db, requireAuth, rateLimiter, tooMany, memberView });
+
   /* ---------- Üye paneli ---------- */
 
   router.get('/me', requireAuth, (req, res) => {
@@ -236,16 +240,12 @@ function memberView(db, id) {
       .map(({ city_id, ...r }) => r);
   }
 
-  const start = new Date(m.created_at);
-  const end = new Date(start);
-  end.setMonth(end.getMonth() + COMMITMENT_MONTHS);
-  /* Sözleşme madde 7: onaylanan dondurma süresi kadar taahhüt uzar. */
-  const frozen = db.prepare("SELECT COALESCE(SUM(days), 0) AS n FROM freeze_requests WHERE member_id = ? AND status = 'onaylandi'").get(id).n;
-  end.setDate(end.getDate() + frozen);
+  const dates = membershipDates(db, m);
 
   return {
     ad: m.ad, soyad: m.soyad, email: m.email, tel: m.tel, dogum: m.dogum, kampanya: !!m.kampanya, status: m.status,
-    createdAt: m.created_at, commitmentEnd: end.toISOString(),
+    createdAt: m.created_at, commitmentEnd: dates.commitmentEnd.toISOString(),
+    cancelRequestedAt: m.cancel_requested_at, cancelDate: dates.cancelDate,
     plan: { id: plan.id, name: plan.name, price: plan.price, priceText: formatTL(plan.price), rule: plan.rule, img: plan.img },
     club: { id: m.club_id, district: m.district, type: m.club_type, typeLabel: TYPE_LABEL[m.club_type], city: m.city_label },
     access: access.map(a => ({ ...a, typeLabel: TYPE_LABEL[a.type], home: a.id === m.club_id }))

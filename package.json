@@ -12,7 +12,8 @@
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
     "test": "node --test",
-    "admin": "node server/create-admin.js"
+    "admin": "node server/create-admin.js",
+    "ornek-dersler": "node server/seed-classes.js"
   },
   "dependencies": {
     "express": "^4.21.2"

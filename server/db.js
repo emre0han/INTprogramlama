@@ -49,7 +49,8 @@ const SCHEMA = `
     note          TEXT NOT NULL DEFAULT '',        -- yalnızca adminin gördüğü not
     kvkk_at       TEXT NOT NULL,
     sozlesme_at   TEXT NOT NULL,
-    created_at    TEXT NOT NULL
+    created_at    TEXT NOT NULL,
+    cancel_requested_at TEXT                      -- üyelik iptal bildirimi; NULL: yok
   );
 
   CREATE TABLE IF NOT EXISTS sessions (
@@ -113,6 +114,38 @@ const SCHEMA = `
     decided_at TEXT
   );
   CREATE INDEX IF NOT EXISTS freeze_member ON freeze_requests(member_id);
+
+  CREATE TABLE IF NOT EXISTS classes (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind      TEXT NOT NULL CHECK (kind IN ('grup', 'acikhava', 'antrenor')),
+    title     TEXT NOT NULL,
+    trainer   TEXT NOT NULL DEFAULT '',
+    club_id   TEXT NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+    starts_at TEXT NOT NULL,             -- YYYY-MM-DDTHH:MM, Türkiye saati
+    duration  INTEGER NOT NULL CHECK (duration > 0),   -- dakika
+    capacity  INTEGER NOT NULL CHECK (capacity > 0)
+  );
+  CREATE INDEX IF NOT EXISTS classes_start ON classes(starts_at);
+
+  CREATE TABLE IF NOT EXISTS reservations (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    class_id   INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE,
+    member_id  INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    UNIQUE (class_id, member_id)         -- aynı derse iki kez yer ayırtılamaz
+  );
+  CREATE INDEX IF NOT EXISTS reservations_member ON reservations(member_id);
+
+  CREATE TABLE IF NOT EXISTS guests (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    member_id  INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+    club_id    TEXT NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+    name       TEXT NOT NULL,
+    date       TEXT NOT NULL,            -- YYYY-MM-DD
+    fee        INTEGER NOT NULL CHECK (fee >= 0),      -- kuruş; 0: ücretsiz hak
+    created_at TEXT NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS guests_member ON guests(member_id);
 `;
 
 function openDb(file) {
@@ -161,6 +194,9 @@ function migrate(db) {
   }
   if (!cols.includes('note')) {
     db.exec("ALTER TABLE members ADD COLUMN note TEXT NOT NULL DEFAULT ''");
+  }
+  if (!cols.includes('cancel_requested_at')) {
+    db.exec('ALTER TABLE members ADD COLUMN cancel_requested_at TEXT');
   }
   addConstraints(db);
 }

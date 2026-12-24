@@ -147,6 +147,9 @@ function applyFreezes(db, now = new Date()) {
     if (r.phase === 'bekliyor' && r.start <= today) {
       db.prepare(`UPDATE members SET status = 'dondurulmus' WHERE id = ? AND status = 'aktif'`).run(r.member_id);
       db.prepare(`UPDATE freeze_requests SET phase = 'dondu' WHERE id = ?`).run(r.id);
+      /* Dondurma dönemindeki ders yerleri başka üyelere açılır. */
+      db.prepare('DELETE FROM reservations WHERE member_id = ? AND class_id IN (SELECT id FROM classes WHERE starts_at >= ? AND starts_at < ?)')
+        .run(r.member_id, r.start, end);
       r.phase = 'dondu';
     }
     if (r.phase === 'dondu' && end <= today) {
@@ -289,4 +292,5 @@ function registerAdminForms(router, { db }) {
   });
 }
 
-module.exports = { registerPublicForms, registerAdminForms, applyFreezes, validateFreeze, splitFreeze, FREEZE };
+module.exports = { registerPublicForms, registerAdminForms, applyFreezes, validateFreeze, splitFreeze, FREEZE,
+  isoOf, parseIso, startOfDay, addDays, str };
