@@ -4,7 +4,7 @@
 |---|---|
 | **Proje** | EEMGYM spor salonu üyelik ve yönetim sistemi |
 | **Ders** | İnternet Programlama |
-| **Hazırlayan** | _(ad, soyad, öğrenci no)_ |
+| **Hazırlayan** | EEMGYM ekibi |
 | **Sürüm / tarih** | 1.0 / 24.12.2026 |
 
 ## 1. Projenin amacı
