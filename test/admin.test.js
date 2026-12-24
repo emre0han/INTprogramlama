@@ -126,6 +126,10 @@ test('şehir ve kulüp ekle, düzenle, sil', async () => {
   assert.equal(city.data.id, 'eskisehir');
   assert.equal((await A('/cities', { body: { label: 'Eskişehir' } })).status, 409);
 
+  assert.equal((await A('/cities/eskisehir', { method: 'PUT', body: { label: 'Ankara' } })).status, 409); // başka şehrin adı
+  assert.equal((await A('/cities/eskisehir', { method: 'PUT', body: { label: 'Eskişehir' } })).status, 200); // kendi adı
+  assert.equal((await A('/cities/yok', { method: 'PUT', body: { label: 'Bursa' } })).status, 404);
+
   const club = await A('/clubs', { body: { city_id: 'eskisehir', district: 'Odunpazarı', type: 'studyo' } });
   assert.equal(club.status, 201);
   assert.equal(club.data.id, 'esk-odunpazari');

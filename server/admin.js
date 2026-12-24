@@ -258,8 +258,11 @@ function createAdminApi({ db, secureCookies = false }) {
   router.put('/cities/:id', (req, res) => {
     const { errors, value: v } = validateCity(req.body);
     if (errors) return res.status(400).json({ error: errors.label, fields: errors });
-    const r = db.prepare('UPDATE cities SET label = ? WHERE id = ?').run(v.label, req.params.id);
-    if (!r.changes) return res.status(404).json({ error: 'Şehir bulunamadı.' });
+    if (!db.prepare('SELECT 1 FROM cities WHERE id = ?').get(req.params.id)) return res.status(404).json({ error: 'Şehir bulunamadı.' });
+    if (db.prepare('SELECT 1 FROM cities WHERE label = ? AND id <> ?').get(v.label, req.params.id)) {
+      return res.status(409).json({ error: 'Bu şehir zaten var.', fields: { label: 'Bu şehir zaten var.' } });
+    }
+    db.prepare('UPDATE cities SET label = ? WHERE id = ?').run(v.label, req.params.id);
     res.json({ ok: true });
   });
 
