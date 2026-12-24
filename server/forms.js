@@ -181,7 +181,7 @@ function registerPublicForms(router, { db, requireAuth, rateLimiter, tooMany }) 
     db.prepare(`
       INSERT INTO trainer_applications (adsoyad, tel, email, tercih, uzmanlik, deneyim, sertifika, note, status, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'yeni', ?)`)
-      .run(v.adsoyad, v.tel, v.email, v.tercih, JSON.stringify(v.uzmanlik), v.deneyim, v.sertifika, v.not, new Date().toISOString());
+      .run(v.adsoyad, v.tel, v.email, v.tercih === 'farketmez' ? null : v.tercih, JSON.stringify(v.uzmanlik), v.deneyim, v.sertifika, v.not, new Date().toISOString());
     res.status(201).json({ ok: true });
   });
 
@@ -267,7 +267,7 @@ function registerAdminForms(router, { db }) {
     res.json({
       applications: rows.map(a => ({
         id: a.id, adsoyad: a.adsoyad, tel: a.tel, email: a.email,
-        tercih: a.tercih === 'farketmez' ? 'Fark etmez' : (a.city ? a.city + ', ' + a.district : 'Silinmiş kulüp'),
+        tercih: a.tercih === null ? 'Fark etmez' : a.city + ', ' + a.district,
         uzmanlik: JSON.parse(a.uzmanlik), deneyim: a.deneyim, sertifika: a.sertifika, note: a.note,
         status: a.status, createdAt: a.created_at
       }))
