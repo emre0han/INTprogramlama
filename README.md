@@ -6,6 +6,8 @@ Projenin amacı, kullanıcı rolleri, gereksinimleri ve kapsamı: [Gereksinim An
 
 Test sonuçları ve düzeltilen hatalar: [Test Sonuçları](docs/test-sonuclari.md)
 
+Tablolar, ilişkiler ve ER diyagramı: [Veritabanı Tasarımı](docs/veritabani.md)
+
 ## Çalıştırma
 
 Gereksinim: **Node.js 22.13 veya üstü** (SQLite için Node'un yerleşik `node:sqlite` modülü kullanılır; ayrıca veritabanı kurmak gerekmez).
