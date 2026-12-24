@@ -103,6 +103,16 @@ test('paket fiyatı değişince herkese açık katalogda görünür', async () =
   assert.equal(pub.features.length, p.features.length); // boş satır atıldı
 });
 
+test('kuruşlu fiyat kabul edilir, üç ondalık reddedilir', async () => {
+  const p = (await A('/catalog')).data.plans.find(x => x.id === 'tek-kulup');
+  for (const price of [19.99, 8.2, 1149.99]) {
+    assert.equal((await A('/plans/tek-kulup', { method: 'PUT', body: { ...p, price } })).status, 200, String(price));
+    assert.equal(db.prepare("SELECT price FROM plans WHERE id = 'tek-kulup'").get().price, Math.round(price * 100));
+  }
+  assert.equal((await A('/plans/tek-kulup', { method: 'PUT', body: { ...p, price: 19.999 } })).status, 400);
+  assert.equal((await A('/plans/tek-kulup', { method: 'PUT', body: p })).status, 200);
+});
+
 test('üyesi olan türü paketten çıkarmak engellenir', async () => {
   // Ayşe artık Plus paketinde ve ana kulübü Beşiktaş (plus türü)
   const p = (await A('/catalog')).data.plans.find(x => x.id === 'plus');

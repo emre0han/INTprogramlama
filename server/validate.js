@@ -133,7 +133,8 @@ function validatePlan(body) {
 
   const priceTl = Number(body.price);
   if (!Number.isFinite(priceTl) || priceTl < 0 || priceTl > 1000000) errors.price = 'Fiyatı 0 ile 1.000.000 TL arasında bir sayı olarak yaz.';
-  else if (Math.round(priceTl * 100) !== priceTl * 100) errors.price = 'Fiyatta en fazla iki ondalık basamak olabilir.';
+  else if (Math.abs(Math.round(priceTl * 100) - priceTl * 100) > 1e-6) // 19.99 * 100 = 1998.9999… olduğu için birebir eşitlik aranmaz
+    errors.price = 'Fiyatta en fazla iki ondalık basamak olabilir.';
 
   const tagline = str(body.tagline);
   const e2 = lenError(tagline, 'Kısa açıklama', 1, 120); if (e2) errors.tagline = e2;
