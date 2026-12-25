@@ -1,6 +1,3 @@
-# Claude Code agent and settings (local only)
-.claude/
-
 # OS / editor clutter
 Thumbs.db
 desktop.ini
